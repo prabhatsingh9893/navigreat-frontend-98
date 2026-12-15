@@ -1,3 +1,4 @@
+import { updateHead } from './seo.js';
 import React, { Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast'; // 👉 1. IMPORT ADDED
@@ -45,6 +46,8 @@ const ProtectedRoute = ({ children }) => {
 
 function App() {
   const location = useLocation();
+
+  React.useLayoutEffect(() => updateHead(location.pathname), [location.pathname]);
 
   // Auth pages render as a full-screen branded shell — hide the marketing chrome.
   const authRoutes = ['/login', '/signup', '/become-mentor', '/signup/mentor', '/forgot-password'];
@@ -114,8 +117,8 @@ function App() {
               <Route path="/privacy" element={<AppPrivacy />} />
               <Route path="/terms" element={<AppTerms />} />
 
-              {/* 🔒 Protected Routes (Require Login) */}
-              <Route path="/mentors" element={<ProtectedRoute><MentorsPage /></ProtectedRoute>} />
+              <Route path="/mentors" element={<MentorsPage />} />
+              {/* Protected routes */}
               <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
               <Route path="/dashboard/student" element={<ProtectedRoute><RoleBasedRoute requiredRole="student"><StudentDashboard /></RoleBasedRoute></ProtectedRoute>} />
               <Route path="/dashboard/mentor" element={<ProtectedRoute><RoleBasedRoute requiredRole="mentor"><MentorDashboard /></RoleBasedRoute></ProtectedRoute>} />

@@ -1,3 +1,4 @@
+import { pages } from '../seo.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -97,15 +98,9 @@ const Header = () => {
 
   /* update page title with unread count */
   useEffect(() => {
-    if (unreadCount > 0) {
-      document.title = `(${unreadCount}) NaviGreat`;
-    } else {
-      document.title = 'NaviGreat';
-    }
-    return () => {
-      document.title = 'NaviGreat';
-    };
-  }, [unreadCount]);
+    const title = pages[location.pathname]?.[0] || 'NaviGreat';
+    document.title = unreadCount ? '(' + unreadCount + ') ' + title : title;
+  }, [unreadCount, location.pathname]);
 
   /* scroll detection */
   useEffect(() => {

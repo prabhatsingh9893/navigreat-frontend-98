@@ -14,6 +14,7 @@ function MentorsPage() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const signedIn = Boolean(localStorage.getItem("token"));
   const navigate = useNavigate();
 
   const loadMentors = useCallback(async () => {
@@ -230,14 +231,14 @@ function MentorsPage() {
                     </div>
 
                     <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 leading-relaxed mb-5">
-                      &ldquo;{mentor.about || 'Ready to guide juniors to achieve their dreams. Let\'s connect and discuss your future path.'}&rdquo;
+                      {signedIn ? (mentor.about || 'Ready to guide juniors to achieve their dreams. Let\'s connect and discuss your future path.') : 'Sign in to see the full profile and booking options.'}
                     </p>
 
                     <button
                       onClick={() => navigate(`/mentor/${mentor._id}`)}
                       className="btn-primary w-full py-3 rounded-xl text-sm"
                     >
-                      View Profile <ChevronRight size={16} />
+                      {signedIn ? 'View Profile' : 'Sign in to view profile'} <ChevronRight size={16} />
                     </button>
                   </div>
                 </motion.div>

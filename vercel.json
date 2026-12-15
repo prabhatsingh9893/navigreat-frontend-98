@@ -16,8 +16,40 @@
       "destination": "https://edumentor-auth-37712.firebaseapp.com/__/auth/:path*"
     },
     {
-      "source": "/((?!api|__/auth|static|assets|.*\\..*).*)$",
+      "source": "/about",
+      "destination": "/_pages/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/_pages/contact.html"
+    },
+    {
+      "source": "/mentors",
+      "destination": "/_pages/mentors.html"
+    },
+    {
+      "source": "/become-mentor",
+      "destination": "/_pages/become-mentor.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/_pages/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/_pages/terms.html"
+    },
+    {
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password/:token",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/((?!api|__/auth|static|assets|.*\\..*).+)$",
+      "destination": "/_pages/app.html"
     }
   ],
   "git": {
@@ -25,5 +57,6 @@
       "main": true,
       "gh-pages": false
     }
-  }
+  },
+  "trailingSlash": false
 }
