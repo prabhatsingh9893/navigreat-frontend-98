@@ -48,7 +48,55 @@
       "destination": "/_pages/app.html"
     },
     {
-      "source": "/((?!api|__/auth|static|assets|.*\\..*).+)$",
+      "source": "/login",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/signup/mentor",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/dashboard/:role",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/mentor/:id",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/chat",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/chat/:id",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/admin/messages",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/session",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/session-ended",
       "destination": "/_pages/app.html"
     }
   ],
