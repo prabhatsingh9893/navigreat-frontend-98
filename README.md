@@ -4,7 +4,11 @@
 
 NaviGreat lets students find and book sessions with mentors, chat in real time, and join live classes — while mentors build their profile, schedule sessions, share resources, and earn. This repository is the **React web client**; it talks to the [NaviGreat backend](https://github.com/prabhatsingh9893/navigreat-backend-98) over REST + WebSockets.
 
-**🔗 Live demo:** [navigreat98.vercel.app](https://navigreat98.vercel.app) · **Backend API:** [navigreat-backend-98.onrender.com](https://navigreat-backend-98.onrender.com)
+**Student resources**
+
+[Compare mentors and session fees](https://www.navigreat98.me/mentors) · [Prepare for your first session](docs/first-mentor-session.md)
+
+**🔗 Live demo:** [NaviGreat](https://www.navigreat98.me/) · **Backend API:** [navigreat-backend-98.onrender.com](https://navigreat-backend-98.onrender.com)
 
 <p align="center">
   <img src="docs/screenshots/home.jpg" alt="NaviGreat home page" width="49%">
