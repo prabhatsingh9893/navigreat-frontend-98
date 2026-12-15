@@ -1,5 +1,5 @@
 import React from 'react';
-import { Facebook, Twitter, Instagram, Linkedin, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
+import { Linkedin, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import logo from '../assets/startup-logo.png';
@@ -8,7 +8,7 @@ const footerLinks = {
   platform: [
     { name: 'Find a Mentor', path: '/mentors' },
     { name: 'Become a Mentor', path: '/become-mentor' },
-    { name: 'How It Works', path: '/#how-it-works' },
+    { name: 'Student mentorship', path: '/' },
     { name: 'Pricing', path: '/mentors' },
   ],
   company: [
@@ -20,10 +20,7 @@ const footerLinks = {
 };
 
 const socialLinks = [
-  { Icon: Twitter, href: '#', label: 'Twitter', color: 'hover:bg-sky-500' },
-  { Icon: Linkedin, href: 'https://www.linkedin.com/company/navigreat-the-path-finder/?viewAsMember=true', label: 'LinkedIn', color: 'hover:bg-blue-600' },
-  { Icon: Instagram, href: '#', label: 'Instagram', color: 'hover:bg-pink-500' },
-  { Icon: Facebook, href: '#', label: 'Facebook', color: 'hover:bg-blue-700' },
+  { Icon: Linkedin, href: 'https://www.linkedin.com/company/navigreat-the-path-finder/', label: 'LinkedIn', color: 'hover:bg-blue-600' },
 ];
 
 const Footer = () => {
