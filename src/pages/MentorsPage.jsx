@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, MapPin, BookOpen, Frown, Sparkles, Filter, ChevronRight, X, Wallet, AlertTriangle, RotateCw, Users } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
 import Avatar from '../components/Avatar';
 import { motion } from 'framer-motion';
@@ -10,7 +10,14 @@ const BRANCH_FILTERS = ['All', 'CSE', 'ECE', 'Mechanical', 'Civil', 'Chemical', 
 
 function MentorsPage() {
   const [mentors, setMentors] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [params, setParams] = useSearchParams();
+  const searchTerm = params.get('q') || '';
+  const setSearchTerm = value => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
   const [activeFilter, setActiveFilter] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -36,11 +43,10 @@ function MentorsPage() {
 
   useEffect(() => { loadMentors(); }, [loadMentors]);
 
+  const terms = searchTerm.toLowerCase().trim().split(/\s+/);
   const filteredMentors = mentors.filter(mentor => {
-    const matchesSearch =
-      (mentor.username || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (mentor.college || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (mentor.branch || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const fields = [mentor.username, mentor.college, mentor.branch].join(' ').toLowerCase();
+    const matchesSearch = terms.every(term => fields.includes(term));
     const matchesFilter =
       activeFilter === 'All' ||
       (mentor.branch || '').toLowerCase().includes(activeFilter.toLowerCase());
@@ -106,7 +112,7 @@ function MentorsPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               {searchTerm && (
-                <button onClick={() => setSearchTerm('')} className="p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <button aria-label="Clear search" onClick={() => setSearchTerm('')} className="p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all">
                   <X size={18} />
                 </button>
               )}

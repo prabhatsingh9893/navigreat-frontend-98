@@ -158,7 +158,7 @@ const Header = () => {
   /* ── header background ── */
   const navBg = isTransparent
     ? 'bg-transparent'
-    : 'bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06]';
+    : isHome ? 'bg-black/90 backdrop-blur-xl' : 'bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06]';
 
   /* ── link text colour ── */
   const linkColor = isTransparent
@@ -173,10 +173,10 @@ const Header = () => {
     <>
       {/* ════════════ DESKTOP HEADER ════════════ */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navBg}`}
+        className={`${isHome ? "dark" : ""} fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navBg}`}
         style={{ boxShadow: scrolled ? '0 1px 0 rgba(0,0,0,0.06)' : 'none' }}
       >
-        <div className="max-w-7xl mx-auto px-5 md:px-8 h-[72px] flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 h-[72px] flex items-center justify-between gap-2 lg:gap-8">
 
           {/* LEFT – Logo */}
           <Logo />
@@ -189,12 +189,12 @@ const Header = () => {
                 <Link
                   key={to}
                   to={to}
-                  className={`relative px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-150 ${
+                  className={`relative whitespace-nowrap px-2 lg:px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-150 ${
                     active ? activeLinkColor : linkColor
                   }`}
                 >
                   {label}
-                  {active && <ActiveDot />}
+                  {active && !isHome && <ActiveDot />}
                 </Link>
               );
             })}
@@ -203,7 +203,7 @@ const Header = () => {
           {/* RIGHT – Actions */}
           <div className="hidden md:flex items-center gap-1.5">
 
-            {/* Theme toggle */}
+            {!isHome && <>
             <button
               onClick={toggleTheme}
               className={`p-2 rounded-lg transition-all ${
@@ -219,6 +219,7 @@ const Header = () => {
             {/* Separator */}
             <div className={`w-px h-5 mx-1 ${isTransparent ? 'bg-slate-200/80 dark:bg-white/20' : 'bg-slate-200 dark:bg-white/[0.08]'}`} />
 
+            </>}
             {user ? (
               /* ── User dropdown ── */
               <div className="relative" ref={dropRef}>
@@ -327,7 +328,7 @@ const Header = () => {
                 <Link
                   to="/signup"
                   className="px-4 py-1.5 text-sm font-semibold text-white rounded-lg transition-all hover:opacity-90 hover:shadow-lg hover:shadow-teal-500/20 active:scale-[0.98]"
-                  style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
+                  style={isHome ? { background: 'rgba(255,255,255,.1)', border: '1px solid #ffffff77' } : { background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
                 >
                   Get started
                 </Link>
