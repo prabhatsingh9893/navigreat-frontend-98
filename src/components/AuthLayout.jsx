@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Sun, Moon, Compass } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { ArrowLeft, Compass } from 'lucide-react';
 import logo from '../assets/startup-logo.png';
 
 /**
@@ -23,10 +22,9 @@ const Wordmark = ({ className = '', alwaysDark = false }) => (
 );
 
 const AuthLayout = ({ eyebrow, title, highlight, subtitle, proof, children }) => {
-  const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-[#080d14] relative overflow-hidden">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-[#080808] relative overflow-hidden">
 
       {/* ============ LEFT — BRANDED PANEL (desktop) ============ */}
       <div className="hidden lg:flex w-[46%] xl:w-1/2 relative bg-mesh-hero overflow-hidden">
@@ -88,14 +86,7 @@ const AuthLayout = ({ eyebrow, title, highlight, subtitle, proof, children }) =>
         >
           <ArrowLeft size={18} /> Back to home
         </Link>
-        <button
-          type="button"
-          aria-label="Toggle dark mode"
-          onClick={toggleTheme}
-          className="absolute top-7 right-7 grid place-items-center w-9 h-9 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
-        >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
+
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}

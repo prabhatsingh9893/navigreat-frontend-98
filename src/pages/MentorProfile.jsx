@@ -174,7 +174,7 @@ const MentorProfile = () => {
                 setIsPaymentProcessing(false);
             } else {
                 const { txnToken, orderId, amount, mid, paytmEnv } = data;
-                
+
                 const scriptUrl = paytmEnv === 'production' 
                     ? `https://securegw.paytm.in/merchantpgpui/checkoutjs/merchants/${mid}.js`
                     : `https://securegw-stage.paytm.in/merchantpgpui/checkoutjs/merchants/${mid}.js`;
@@ -310,7 +310,7 @@ const MentorProfile = () => {
     };
 
     if (loading) return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] pt-28 pb-20">
+        <div className="min-h-screen bg-slate-50 dark:bg-[#080808] pt-28 pb-20">
             <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-3 gap-8">
                 {/* Left card skeleton */}
                 <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700/50 flex flex-col items-center">
@@ -336,7 +336,7 @@ const MentorProfile = () => {
         </div>
     );
     if (!mentor) return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-slate-50 dark:bg-[#080808] flex items-center justify-center p-6">
             <div className="text-center max-w-md">
                 <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6">
                     <UserIcon size={40} className="text-slate-400" />
@@ -352,11 +352,11 @@ const MentorProfile = () => {
     );
 
     return (
-        <div className="bg-slate-50 dark:bg-[#080d14] min-h-screen relative font-sans transition-colors duration-300">
+        <div className="bg-slate-50 dark:bg-[#080808] min-h-screen relative font-sans transition-colors duration-300">
 
             {/* Header / Cover */}
             <div className="h-96 relative bg-mesh-light dark:bg-mesh-hero noise-overlay overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/40 to-transparent dark:from-[#080d14] dark:via-[#080d14]/40"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/40 to-transparent dark:from-[#080808] dark:via-[#080808]/40"></div>
 
                 <div className="absolute top-8 left-8 z-30">
                     <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-slate-700 dark:text-white/80 hover:text-teal-600 dark:hover:text-white transition font-semibold bg-white/40 dark:bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-slate-200 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/20 shadow-sm">
@@ -374,7 +374,7 @@ const MentorProfile = () => {
                             initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5 }}
-                            className="bg-white dark:bg-[#0d1520] rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/60 p-6 border border-slate-150/80 dark:border-slate-800/80 relative overflow-hidden"
+                            className="bg-white dark:bg-[#111111] rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/60 p-6 border border-slate-150/80 dark:border-slate-800/80 relative overflow-hidden"
                         >
                             {/* LIVE Indicator */}
                             {isLiveNow && (
@@ -384,7 +384,7 @@ const MentorProfile = () => {
                             <div className="flex flex-col items-center text-center">
                                 {/* Image Ring */}
                                 <div className="relative w-40 h-40 mb-5 z-20 cursor-pointer" onClick={isLiveNow ? handleJoinClass : null}>
-                                    <div className={`p-1.5 rounded-full h-full w-full bg-white dark:bg-[#0d1520] ${isLiveNow ? 'ring-4 ring-red-500 ring-offset-4 ring-offset-white dark:ring-offset-[#0d1520] animate-pulse' : 'ring-1 ring-slate-100 dark:ring-slate-800 shadow-lg'}`}>
+                                    <div className={`p-1.5 rounded-full h-full w-full bg-white dark:bg-[#111111] ${isLiveNow ? 'ring-4 ring-red-500 ring-offset-4 ring-offset-white dark:ring-offset-[#111111] animate-pulse' : 'ring-1 ring-slate-100 dark:ring-slate-800 shadow-lg'}`}>
                                         <img
                                             src={mentor.image || `https://api.dicebear.com/7.x/initials/svg?seed=${mentor.username}&size=512`}
                                             alt={mentor.username}
@@ -392,9 +392,9 @@ const MentorProfile = () => {
                                         />
                                     </div>
                                     {isLiveNow ? (
-                                        <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-[10px] font-bold border-4 border-white dark:border-[#0d1520] tracking-widest shadow-lg animate-bounce uppercase">LIVE NOW</div>
+                                        <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-[10px] font-bold border-4 border-white dark:border-[#111111] tracking-widest shadow-lg animate-bounce uppercase">LIVE NOW</div>
                                     ) : (
-                                        <div className="absolute bottom-2 right-2 bg-teal-500 text-white p-1.5 rounded-full border-4 border-white dark:border-[#0d1520] shadow-md"><CheckCircle size={16} fill="currentColor" /></div>
+                                        <div className="absolute bottom-2 right-2 bg-teal-500 text-white p-1.5 rounded-full border-4 border-white dark:border-[#111111] shadow-md"><CheckCircle size={16} fill="currentColor" /></div>
                                     )}
                                 </div>
 
@@ -427,7 +427,7 @@ const MentorProfile = () => {
                                         <>
                                             {/* Show Next Session Info if available - Only for Mentors */}
                                             {mentor.role === 'mentor' && sessions.filter(s => new Date(s.startTime) > new Date()).sort((a, b) => new Date(a.startTime) - new Date(b.startTime))[0] && (
-                                                <div className="w-full bg-slate-50 dark:bg-[#151f2e] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex flex-col items-center justify-center gap-1 mb-2">
+                                                <div className="w-full bg-slate-50 dark:bg-[#181818] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex flex-col items-center justify-center gap-1 mb-2">
                                                     <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5">
                                                         <Calendar size={12} /> Next Session
                                                     </div>
@@ -469,15 +469,15 @@ const MentorProfile = () => {
                                 transition={{ delay: 0.2, duration: 0.5 }}
                                 className="mt-6 grid grid-cols-3 gap-4"
                             >
-                                <div className="bg-white dark:bg-[#0d1520] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
+                                <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
                                     <div className="text-2xl font-extrabold text-teal-600 dark:text-teal-400">{lectures.length}</div>
                                     <div className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mt-1">Lectures</div>
                                 </div>
-                                <div className="bg-white dark:bg-[#0d1520] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
+                                <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
                                     <div className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">4.9</div>
                                     <div className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mt-1">Rating</div>
                                 </div>
-                                <div className="bg-white dark:bg-[#0d1520] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
+                                <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
                                     <div className="text-xl font-extrabold text-teal-600 dark:text-teal-400">₹{mentor.sessionFee || 500}</div>
                                     <div className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mt-1.5">Fee</div>
                                 </div>
@@ -490,7 +490,7 @@ const MentorProfile = () => {
                         {/* Live Banner Mobile */}
                         {isLiveNow && (
                             <div className="bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl p-1 mb-6 shadow-xl shadow-red-200 animate-in slide-in-from-top-4 duration-500 lg:hidden">
-                                <div className="bg-white dark:bg-[#202c33] rounded-xl p-4 flex flex-row items-center justify-between gap-4">
+                                <div className="bg-white dark:bg-[#181818] rounded-xl p-4 flex flex-row items-center justify-between gap-4">
                                     <div className="flex items-center gap-3">
                                         <div className="bg-red-50 dark:bg-red-900/30 p-2.5 rounded-full text-red-600 dark:text-red-400 animate-pulse"><Video size={20} /></div>
                                         <div><h3 className="font-bold text-gray-900 dark:text-white text-sm">Live Session Active!</h3></div>
@@ -504,7 +504,7 @@ const MentorProfile = () => {
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.5 }}
-                            className="bg-white dark:bg-[#0d1520] rounded-3xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden min-h-[600px]"
+                            className="bg-white dark:bg-[#111111] rounded-3xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden min-h-[600px]"
                         >
                             <div className="p-8">
                                 <div className="flex flex-col space-y-8">
@@ -515,7 +515,7 @@ const MentorProfile = () => {
                                             <div className="p-2 bg-teal-50 dark:bg-teal-900/20 rounded-lg text-teal-600 dark:text-teal-400"><UserIcon size={20} /></div>
                                             About Me
                                         </h3>
-                                        <div className="bg-slate-50/50 dark:bg-[#151f2e]/30 p-6 rounded-2xl border border-slate-150/80 dark:border-slate-800/80">
+                                        <div className="bg-slate-50/50 dark:bg-[#181818]/30 p-6 rounded-2xl border border-slate-150/80 dark:border-slate-800/80">
                                             <p className="text-slate-600 dark:text-slate-300 leading-8 text-lg whitespace-pre-wrap font-medium">
                                                 {mentor.about || "No bio added yet."}
                                             </p>
@@ -536,7 +536,7 @@ const MentorProfile = () => {
                                                     { icon: <MessageSquare size={18} />, title: 'Ask anything', desc: 'Placements, GATE, internships, higher studies.' },
                                                     { icon: <CheckCircle size={18} />, title: 'Secure booking', desc: 'Pay safely, get instant confirmation.' },
                                                 ].map((item, i) => (
-                                                    <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50/50 dark:bg-[#151f2e]/30 border border-slate-150/80 dark:border-slate-800/80">
+                                                    <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50/50 dark:bg-[#181818]/30 border border-slate-150/80 dark:border-slate-800/80">
                                                         <div className="mt-0.5 p-2 rounded-lg bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex-shrink-0">{item.icon}</div>
                                                         <div>
                                                             <p className="font-bold text-slate-800 dark:text-slate-100 text-sm">{item.title}</p>
@@ -560,8 +560,8 @@ const MentorProfile = () => {
                                             <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-slate-150 dark:bg-slate-800"></div>
 
                                             {sessions.filter(s => new Date(s.endTime) > new Date()).length === 0 ? (
-                                                <div className="text-center py-12 px-6 bg-slate-50 dark:bg-[#151f2e]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                                                    <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#0d1520] border border-slate-150 dark:border-slate-800 flex items-center justify-center mx-auto mb-4 text-cyan-500">
+                                                <div className="text-center py-12 px-6 bg-slate-50 dark:bg-[#181818]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                                                    <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#111111] border border-slate-150 dark:border-slate-800 flex items-center justify-center mx-auto mb-4 text-cyan-500">
                                                         <Calendar size={26} />
                                                     </div>
                                                     <p className="text-slate-600 dark:text-slate-300 font-bold mb-1">No public sessions scheduled</p>
@@ -588,9 +588,9 @@ const MentorProfile = () => {
                                                         return (
                                                             <div key={session._id || session.id} className={`relative pl-12 transition-all hover:pl-14 duration-300 group`}>
                                                                 {/* Timeline Dot */}
-                                                                <div className={`absolute left-[11px] top-6 w-3 h-3 rounded-full border-2 border-white dark:border-[#0d1520] shadow-sm z-10 ${isSessionLive ? 'bg-red-500 animate-pulse ring-4 ring-red-100 dark:ring-red-950' : 'bg-teal-500 dark:bg-teal-400'}`}></div>
+                                                                <div className={`absolute left-[11px] top-6 w-3 h-3 rounded-full border-2 border-white dark:border-[#111111] shadow-sm z-10 ${isSessionLive ? 'bg-red-500 animate-pulse ring-4 ring-red-100 dark:ring-red-950' : 'bg-teal-500 dark:bg-teal-400'}`}></div>
 
-                                                                <div className={`bg-white dark:bg-[#151f2e]/40 p-5 rounded-2xl border ${isSessionLive ? 'border-red-200 dark:border-red-900/50 shadow-red-100 dark:shadow-red-900/20 ring-1 ring-red-100 dark:ring-red-900/30' : 'border-slate-150/80 dark:border-slate-800/85 hover:border-teal-300 dark:hover:border-teal-800'} shadow-sm transition-all group-hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+                                                                <div className={`bg-white dark:bg-[#181818]/40 p-5 rounded-2xl border ${isSessionLive ? 'border-red-200 dark:border-red-900/50 shadow-red-100 dark:shadow-red-900/20 ring-1 ring-red-100 dark:ring-red-900/30' : 'border-slate-150/80 dark:border-slate-800/85 hover:border-teal-300 dark:hover:border-teal-800'} shadow-sm transition-all group-hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
                                                                     <div>
                                                                         <h4 className="font-bold text-slate-800 dark:text-[#e2e8f0] text-lg mb-1">{session.title}</h4>
                                                                         <div className="flex items-center gap-3 text-sm">
@@ -626,7 +626,7 @@ const MentorProfile = () => {
                                                 {lectures.map((lecture) => {
                                                     const videoId = getYouTubeID(lecture.url);
                                                     return (
-                                                        <div key={lecture._id} className="bg-white dark:bg-[#151f2e]/40 rounded-2xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                                        <div key={lecture._id} className="bg-white dark:bg-[#181818]/40 rounded-2xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                                                             {videoId ? (
                                                                 <div className="relative aspect-video bg-black/5 group-hover:bg-black/0 transition">
                                                                     <iframe
@@ -641,7 +641,7 @@ const MentorProfile = () => {
                                                                     ></iframe>
                                                                 </div>
                                                             ) : (
-                                                                <div className="h-40 bg-slate-50 dark:bg-[#151f2e]/20 flex items-center justify-center text-slate-400 font-medium">
+                                                                <div className="h-40 bg-slate-50 dark:bg-[#181818]/20 flex items-center justify-center text-slate-400 font-medium">
                                                                     Video Unavailable
                                                                 </div>
                                                             )}
@@ -667,7 +667,7 @@ const MentorProfile = () => {
                   {/* ================= BOOKING MODAL ================= */}
             {isBookingModalOpen && (
                 <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-                    <div className="bg-white dark:bg-[#0d1520] dark:text-slate-200 rounded-3xl w-full max-w-lg shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 border border-slate-150/80 dark:border-slate-800/80">
+                    <div className="bg-white dark:bg-[#111111] dark:text-slate-200 rounded-3xl w-full max-w-lg shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 border border-slate-150/80 dark:border-slate-800/80">
                         <div className="flex justify-between items-center mb-6 border-b border-slate-150 dark:border-slate-800 pb-4">
                             <h3 className="text-xl font-bold flex items-center gap-2">
                                 <Zap className="text-yellow-500 fill-yellow-500" size={20} />
@@ -692,7 +692,7 @@ const MentorProfile = () => {
                                 <textarea 
                                     value={bookingMessage} 
                                     onChange={e => setBookingMessage(e.target.value)} 
-                                    className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 font-medium text-sm transition" 
+                                    className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-2xl outline-none focus:ring-2 focus:ring-teal-500 font-medium text-sm transition"
                                     rows="4" 
                                     placeholder="Write a message detailing what you want to learn or discuss..." 
                                 />

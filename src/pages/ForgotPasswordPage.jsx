@@ -35,7 +35,7 @@ const ForgotPasswordPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#1A1A2E] via-[#16213E] to-[#0F3460] p-6">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#080808] via-[#080808] to-[#080808] p-6">
             <div className="w-full max-w-md bg-white/10 backdrop-blur-lg border border-white/20 p-8 rounded-3xl shadow-2xl animate-fade-in-up">
 
                 <div className="text-center mb-8">

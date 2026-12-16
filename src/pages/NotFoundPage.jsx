@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 
 const NotFoundPage = () => {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] flex items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080808] flex items-center justify-center p-6 relative overflow-hidden">
       {/* Background orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-200/30 dark:bg-teal-900/20 rounded-full blur-3xl" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-200/30 dark:bg-cyan-900/20 rounded-full blur-3xl" />

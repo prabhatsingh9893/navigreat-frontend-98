@@ -3,14 +3,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Menu, X, LogOut, LayoutDashboard, ChevronDown,
-  Mail, Sun, Moon, GraduationCap, MessageSquare, Shield
+  Mail, GraduationCap, MessageSquare, Shield
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Avatar from '../components/Avatar';
 import logo from '../assets/startup-logo.png';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebaseConfig';
-import { useTheme } from '../context/ThemeContext';
 import { API_BASE_URL } from '../config';
 
 /* ─── Nav Links ─── */
@@ -41,7 +40,7 @@ const ActiveDot = () => (
   <motion.span
     layoutId="nav-underline"
     className="absolute -bottom-px left-3 right-3 h-0.5 rounded-full"
-    style={{ background: 'linear-gradient(90deg, #2563eb, #0284c7)' }}
+    style={{ background: 'linear-gradient(90deg, #087c68, #086353)' }}
     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
   />
 );
@@ -56,7 +55,6 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const { theme, toggleTheme } = useTheme();
   const navigate  = useNavigate();
   const location  = useLocation();
   const dropRef   = useRef(null);
@@ -158,7 +156,7 @@ const Header = () => {
   /* ── header background ── */
   const navBg = isTransparent
     ? 'bg-transparent'
-    : isHome ? 'bg-black/90 backdrop-blur-xl' : 'bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06]';
+    : isHome ? 'bg-black/90 backdrop-blur-xl' : 'bg-white/90 dark:bg-[#080808]/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06]';
 
   /* ── link text colour ── */
   const linkColor = isTransparent
@@ -203,23 +201,7 @@ const Header = () => {
           {/* RIGHT – Actions */}
           <div className="hidden md:flex items-center gap-1.5">
 
-            {!isHome && <>
-            <button
-              onClick={toggleTheme}
-              className={`p-2 rounded-lg transition-all ${
-                isTransparent
-                  ? 'text-slate-500 dark:text-white/70 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10'
-                  : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06]'
-              }`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-            </button>
 
-            {/* Separator */}
-            <div className={`w-px h-5 mx-1 ${isTransparent ? 'bg-slate-200/80 dark:bg-white/20' : 'bg-slate-200 dark:bg-white/[0.08]'}`} />
-
-            </>}
             {user ? (
               /* ── User dropdown ── */
               <div className="relative" ref={dropRef}>
@@ -237,7 +219,7 @@ const Header = () => {
                       <Avatar src={user.image} name={user.username} size="w-full h-full" className="text-[10px]" />
                     </div>
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#0d1117]">
+                      <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#080808]">
                         {unreadCount}
                       </span>
                     )}
@@ -269,7 +251,7 @@ const Header = () => {
                       transition={{ duration: 0.12, ease: 'easeOut' }}
                       className="absolute right-0 top-full mt-2 w-56 origin-top-right"
                     >
-                      <div className="bg-white dark:bg-[#161b22] rounded-xl shadow-xl shadow-black/10 dark:shadow-black/50 border border-slate-200/60 dark:border-white/[0.08] overflow-hidden">
+                      <div className="bg-white dark:bg-[#181818] rounded-xl shadow-xl shadow-black/10 dark:shadow-black/50 border border-slate-200/60 dark:border-white/[0.08] overflow-hidden">
                         {/* User info */}
                         <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.06]">
                           <p className="text-[13px] font-semibold text-slate-900 dark:text-white truncate">{user.username}</p>
@@ -328,7 +310,7 @@ const Header = () => {
                 <Link
                   to="/signup"
                   className="px-4 py-1.5 text-sm font-semibold text-white rounded-lg transition-all hover:opacity-90 hover:shadow-lg hover:shadow-teal-500/20 active:scale-[0.98]"
-                  style={isHome ? { background: 'rgba(255,255,255,.1)', border: '1px solid #ffffff77' } : { background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 100%)' }}
+                  style={isHome ? { background: 'rgba(255,255,255,.1)', border: '1px solid #ffffff77' } : { background: 'linear-gradient(135deg, #087c68 0%, #086353 100%)' }}
                 >
                   Get started
                 </Link>
@@ -348,7 +330,7 @@ const Header = () => {
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             {!mobileOpen && unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#0d1117]"></span>
+              <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#080808]"></span>
             )}
           </button>
         </div>
@@ -376,7 +358,7 @@ const Header = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 350, damping: 35 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[280px] bg-white dark:bg-[#0d1117] shadow-2xl flex flex-col md:hidden"
+              className="fixed top-0 right-0 bottom-0 z-50 w-[280px] bg-white dark:bg-[#080808] shadow-2xl flex flex-col md:hidden"
             >
               {/* Drawer top */}
               <div className="h-14 flex items-center justify-between px-5 border-b border-slate-100 dark:border-white/[0.06]">
@@ -400,7 +382,7 @@ const Header = () => {
                         <Avatar src={user.image} name={user.username} size="w-full h-full" className="text-xs" />
                       </div>
                       {unreadCount > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#0d1117]">
+                        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-semibold text-white ring-2 ring-white dark:ring-[#080808]">
                           {unreadCount}
                         </span>
                       )}
@@ -475,7 +457,7 @@ const Header = () => {
                       to="/signup"
                       onClick={() => setMobileOpen(false)}
                       className="block w-full text-center py-2.5 px-4 text-sm font-semibold text-white rounded-xl transition-all hover:opacity-90 mt-2"
-                      style={{ background: 'linear-gradient(135deg, #2563eb, #0284c7)' }}
+                      style={{ background: 'linear-gradient(135deg, #087c68, #086353)' }}
                     >
                       Get started free
                     </Link>
@@ -483,19 +465,7 @@ const Header = () => {
                 )}
               </div>
 
-              {/* Footer: theme toggle */}
-              <div className="px-4 py-4 border-t border-slate-100 dark:border-white/[0.06]">
-                <button
-                  onClick={toggleTheme}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors"
-                >
-                  <span>Appearance</span>
-                  <div className="flex items-center gap-2 text-slate-400">
-                    {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-                    <span className="text-xs">{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-                  </div>
-                </button>
-              </div>
+
             </motion.div>
           </>
         )}

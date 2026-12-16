@@ -403,11 +403,11 @@ const ChatPage = () => {
     };
 
     return (
-        <div className="flex h-[calc(100vh-72px)] mt-[72px] bg-slate-50 dark:bg-[#080d14] font-sans transition-colors duration-300">
+        <div className="flex h-[calc(100vh-72px)] mt-[72px] bg-slate-50 dark:bg-[#080808] font-sans transition-colors duration-300">
             {/* Sidebar */}
-            <div className={`${targetUserId ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 bg-white dark:bg-[#0b131f] border-r border-slate-200 dark:border-slate-800/80 flex-col`}>
+            <div className={`${targetUserId ? 'hidden md:flex' : 'flex'} w-full md:w-1/3 bg-white dark:bg-[#080808] border-r border-slate-200 dark:border-slate-800/80 flex-col`}>
                 {/* Sidebar Header */}
-                <div className="p-4 border-b border-slate-150 dark:border-slate-800/80 bg-slate-50/50 dark:bg-[#0b131f] flex justify-between items-center">
+                <div className="p-4 border-b border-slate-150 dark:border-slate-800/80 bg-slate-50/50 dark:bg-[#080808] flex justify-between items-center">
                     <div className="flex items-center gap-2">
                         <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Messages</h2>
                         {!isConnected && (
@@ -420,14 +420,14 @@ const ChatPage = () => {
                 </div>
 
                 {/* Sidebar Search Bar */}
-                <div className="p-3 border-b border-slate-150 dark:border-slate-800/60 bg-white dark:bg-[#0b131f]">
+                <div className="p-3 border-b border-slate-150 dark:border-slate-800/60 bg-white dark:bg-[#080808]">
                     <div className="relative">
                         <input
                             type="text"
                             placeholder="Search conversations..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full text-xs bg-slate-50 dark:bg-[#151f2e] border border-slate-200 dark:border-slate-800 rounded-xl py-2.5 pl-9 pr-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-medium"
+                            className="w-full text-xs bg-slate-50 dark:bg-[#181818] border border-slate-200 dark:border-slate-800 rounded-xl py-2.5 pl-9 pr-3 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-medium"
                         />
                         <span className="absolute left-3 top-3 text-slate-400 dark:text-slate-555">
                             <Search size={14} />
@@ -447,13 +447,13 @@ const ChatPage = () => {
                                 className={`mx-2.5 my-1 p-3 rounded-2xl flex items-center gap-3 cursor-pointer transition-all duration-200 border ${
                                     isSelected 
                                         ? 'bg-gradient-to-r from-teal-500/10 to-cyan-500/5 dark:from-teal-500/20 dark:to-cyan-500/10 border-teal-500/30 dark:border-teal-500/40 shadow-sm shadow-teal-500/5' 
-                                        : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#151f2e]/35'
+                                        : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#181818]/35'
                                 }`}
                             >
-                                <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-[#151f2e] overflow-hidden flex-shrink-0 border border-slate-200 dark:border-slate-800 relative shadow-inner">
+                                <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-[#181818] overflow-hidden flex-shrink-0 border border-slate-200 dark:border-slate-800 relative shadow-inner">
                                     <img src={contact.image || `https://api.dicebear.com/7.x/initials/svg?seed=${contact.username}`} alt="avatar" className="w-full h-full object-cover" />
                                     {isOnline && (
-                                        <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-[#0b131f] rounded-full shadow-md animate-pulse"></span>
+                                        <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-[#080808] rounded-full shadow-md animate-pulse"></span>
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -482,7 +482,7 @@ const ChatPage = () => {
 
                     {contactList.length === 0 && (
                         <div className="p-8 text-center">
-                            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#151f2e] flex items-center justify-center mx-auto mb-4 text-teal-500">
+                            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#181818] flex items-center justify-center mx-auto mb-4 text-teal-500">
                                 <MessageSquare size={24} />
                             </div>
                             <p className="font-bold text-slate-600 dark:text-slate-350 text-sm mb-1">No conversations yet</p>
@@ -502,18 +502,18 @@ const ChatPage = () => {
 
             {/* Chat Area */}
             {targetUserId ? (
-                <div className="flex-1 flex flex-col bg-slate-50 dark:bg-[#080d14] relative">
+                <div className="flex-1 flex flex-col bg-slate-50 dark:bg-[#080808] relative">
                     {/* Subtle on-brand dot pattern */}
                     <div className="absolute inset-0 opacity-[0.05] dark:opacity-[0.03] pointer-events-none text-teal-600 dark:text-teal-400" style={{ backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)", backgroundSize: "20px 20px" }}></div>
 
                     {/* Header */}
-                    <div className="p-4 bg-white/90 dark:bg-[#0b131f]/95 backdrop-blur-md border-b border-slate-150 dark:border-slate-800/80 flex items-center justify-between shadow-sm z-10">
+                    <div className="p-4 bg-white/90 dark:bg-[#080808]/95 backdrop-blur-md border-b border-slate-150 dark:border-slate-800/80 flex items-center justify-between shadow-sm z-10">
                         <div className="flex items-center gap-3">
                             <button onClick={() => navigate('/chat')} className="md:hidden p-2 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition"><ArrowLeft size={20} /></button>
 
                             {/* Clickable Profile Section */}
-                            <div onClick={handleViewProfile} className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#151f2e]/60 p-1.5 px-3 rounded-2xl transition-all duration-200">
-                                <div className="w-10 h-10 rounded-full bg-teal-50 dark:bg-[#151f2e] flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div onClick={handleViewProfile} className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#181818]/60 p-1.5 px-3 rounded-2xl transition-all duration-200">
+                                <div className="w-10 h-10 rounded-full bg-teal-50 dark:bg-[#181818] flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm">
                                     {targetUser?.image ? <img src={targetUser.image} className="w-full h-full object-cover" /> : <UserIcon size={18} />}
                                 </div>
                                 <div>
@@ -546,7 +546,7 @@ const ChatPage = () => {
                     <div className="flex-1 overflow-y-auto p-5 space-y-4 z-10 custom-scrollbar">
                         {messages.length === 0 ? (
                             <div className="flex flex-col items-center justify-center h-full text-slate-450 dark:text-slate-500 opacity-90">
-                                <div className="bg-white dark:bg-[#0b131f] p-5 rounded-3xl mb-4 border border-slate-150 dark:border-slate-800 shadow-md">
+                                <div className="bg-white dark:bg-[#080808] p-5 rounded-3xl mb-4 border border-slate-150 dark:border-slate-800 shadow-md">
                                     <MessageSquare size={36} className="text-teal-500" />
                                 </div>
                                 <p className="text-sm font-bold text-slate-700 dark:text-slate-350">No messages yet</p>
@@ -565,7 +565,7 @@ const ChatPage = () => {
                                     <React.Fragment key={msg.tempId || msg._id || index}>
                                         {showDateSeparator && (
                                             <div className="flex justify-center my-6">
-                                                <span className="text-[10px] px-3.5 py-1.5 bg-slate-150/80 dark:bg-[#151f2e] text-slate-500 dark:text-slate-400 rounded-full font-bold uppercase tracking-wider border border-slate-200/50 dark:border-slate-800/40 shadow-sm">
+                                                <span className="text-[10px] px-3.5 py-1.5 bg-slate-150/80 dark:bg-[#181818] text-slate-500 dark:text-slate-400 rounded-full font-bold uppercase tracking-wider border border-slate-200/50 dark:border-slate-800/40 shadow-sm">
                                                     {new Date(msg.timestamp).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                                                 </span>
                                             </div>
@@ -576,7 +576,7 @@ const ChatPage = () => {
                                                     ? 'bg-red-50 dark:bg-red-900/20 text-slate-800 dark:text-slate-200 border border-red-200 dark:border-red-900/40 rounded-tr-none'
                                                     : isMe 
                                                         ? 'bg-gradient-to-r from-teal-650 to-cyan-600 text-white rounded-tr-sm shadow-teal-500/5' 
-                                                        : 'bg-white dark:bg-[#0b131f] text-slate-800 dark:text-slate-100 rounded-tl-sm border border-slate-150 dark:border-slate-800/80'
+                                                        : 'bg-white dark:bg-[#080808] text-slate-800 dark:text-slate-100 rounded-tl-sm border border-slate-150 dark:border-slate-800/80'
                                             }`}>
 
                                                 {msg.messageType === 'audio' ? (
@@ -621,7 +621,7 @@ const ChatPage = () => {
                     </div>
 
                     {/* Input Area */}
-                    <div className="p-4 bg-white dark:bg-[#0b131f] border-t border-slate-150 dark:border-slate-800/80 z-10 shadow-lg shadow-black/5">
+                    <div className="p-4 bg-white dark:bg-[#080808] border-t border-slate-150 dark:border-slate-800/80 z-10 shadow-lg shadow-black/5">
                         <div className="flex gap-3 items-center max-w-5xl mx-auto w-full">
                             <input
                                 type="text"
@@ -635,7 +635,7 @@ const ChatPage = () => {
                                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                                 placeholder={isRecording ? "Recording audio..." : "Type your message..."}
                                 disabled={isRecording}
-                                className={`flex-1 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-2 focus:ring-teal-500/80 focus:border-transparent bg-slate-50 dark:bg-[#151f2e] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-medium ${
+                                className={`flex-1 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-2 focus:ring-teal-500/80 focus:border-transparent bg-slate-50 dark:bg-[#181818] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-medium ${
                                     isRecording ? 'opacity-50 cursor-not-allowed bg-red-50 dark:bg-red-900/10' : ''
                                 }`}
                             />
@@ -655,8 +655,8 @@ const ChatPage = () => {
 
                 </div>
             ) : (
-                <div className="hidden md:flex flex-1 flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-slate-50/50 dark:bg-[#080d14] border-l border-slate-200 dark:border-slate-800/80 border-b-[6px] border-b-teal-500 animate-in fade-in-50 duration-500">
-                    <div className="w-40 h-40 bg-white dark:bg-[#0b131f] rounded-full flex items-center justify-center mb-6 border border-slate-150 dark:border-slate-800 shadow-md shadow-slate-100/50 dark:shadow-none">
+                <div className="hidden md:flex flex-1 flex-col items-center justify-center text-slate-400 dark:text-slate-500 bg-slate-50/50 dark:bg-[#080808] border-l border-slate-200 dark:border-slate-800/80 border-b-[6px] border-b-teal-500 animate-in fade-in-50 duration-500">
+                    <div className="w-40 h-40 bg-white dark:bg-[#080808] rounded-full flex items-center justify-center mb-6 border border-slate-150 dark:border-slate-800 shadow-md shadow-slate-100/50 dark:shadow-none">
                         <MessageSquare size={60} className="opacity-30 text-teal-650 dark:text-teal-400" />
                     </div>
                     <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Inbox Conversations</h2>

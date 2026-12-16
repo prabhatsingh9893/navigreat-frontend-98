@@ -310,12 +310,12 @@ const MentorDashboard = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] font-sans pb-20 relative animate-pulse">
-      <div className="h-[72px] bg-white dark:bg-[#0d1117] border-b border-slate-200/60 dark:border-white/[0.06]" />
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080808] font-sans pb-20 relative animate-pulse">
+      <div className="h-[72px] bg-white dark:bg-[#080808] border-b border-slate-200/60 dark:border-white/[0.06]" />
       <div className="h-72 bg-slate-200 dark:bg-slate-800" />
       <div className="max-w-7xl mx-auto px-6 -mt-32 relative z-10 space-y-6">
         <div className="flex items-end gap-8 mb-12">
-          <div className="w-48 h-48 rounded-full bg-slate-300 dark:bg-slate-700 border-[6px] border-white dark:border-[#080d14] shadow-2xl" />
+          <div className="w-48 h-48 rounded-full bg-slate-300 dark:bg-slate-700 border-[6px] border-white dark:border-[#080808] shadow-2xl" />
           <div className="flex-1 space-y-3">
             <div className="h-8 bg-slate-300 dark:bg-slate-700 rounded-lg w-1/3" />
             <div className="h-5 bg-slate-300 dark:bg-slate-700 rounded-lg w-1/4" />
@@ -326,12 +326,12 @@ const MentorDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] font-sans pb-20 relative transition-colors duration-500">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080808] font-sans pb-20 relative transition-colors duration-500">
       
       {/* Edit Profile Modal */}
       {isEditing && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#0d1520] dark:text-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto border border-slate-150/80 dark:border-slate-800/80 animate-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#111111] dark:text-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto border border-slate-150/80 dark:border-slate-800/80 animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-6 border-b border-slate-150 dark:border-slate-800 pb-4">
               <h3 className="text-xl font-bold">Edit Profile</h3>
               <button onClick={() => setIsEditing(false)} className="hover:bg-gray-100 dark:hover:bg-slate-850 p-2 rounded-full"><X /></button>
@@ -352,15 +352,15 @@ const MentorDashboard = () => {
             </div>
 
             <div className="space-y-4">
-              <input value={editForm.username} onChange={e => setEditForm({ ...editForm, username: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Full Name" />
-              <textarea value={editForm.about} onChange={e => setEditForm({ ...editForm, about: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" rows="4" placeholder="About yourself..." />
+              <input value={editForm.username} onChange={e => setEditForm({ ...editForm, username: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Full Name" />
+              <textarea value={editForm.about} onChange={e => setEditForm({ ...editForm, about: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" rows="4" placeholder="About yourself..." />
               <div className="grid md:grid-cols-2 gap-4">
-                <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
-                <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
+                <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
+                <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
               </div>
               <div className="mt-2">
                 <label className="text-xs font-bold text-gray-500 dark:text-slate-400 mb-1.5 block">Session Fee (INR)</label>
-                <input type="number" min="0" value={editForm.sessionFee || ""} onChange={e => setEditForm({ ...editForm, sessionFee: Number(e.target.value) })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Session Fee (e.g. 500)" />
+                <input type="number" min="0" value={editForm.sessionFee || ""} onChange={e => setEditForm({ ...editForm, sessionFee: Number(e.target.value) })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Session Fee (e.g. 500)" />
               </div>
             </div>
             <button onClick={handleSaveProfile} className="mt-6 w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3.5 rounded-xl font-bold hover:from-teal-700 hover:to-cyan-700 shadow-lg flex items-center justify-center gap-2 transition"><Save size={18} /> Save Changes</button>
@@ -466,13 +466,13 @@ const MentorDashboard = () => {
           <div className="lg:col-span-2 space-y-8">
             
             {/* Active Student Inbox thread */}
-            <div className="bg-white dark:bg-[#0d1520] p-6 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm space-y-6">
+            <div className="bg-white dark:bg-[#111111] p-6 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm space-y-6">
               <h2 className="text-xl font-bold flex items-center gap-2.5 text-gray-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-4">
                 <MessageSquare className="w-5 h-5 text-teal-650" /> Active Student Inbox
               </h2>
               
               {contacts.length === 0 ? (
-                <div className="text-center py-10 bg-slate-50 dark:bg-[#151f2e]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                <div className="text-center py-10 bg-slate-50 dark:bg-[#181818]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                   <MessageSquare className="mx-auto text-slate-300 mb-3 animate-pulse" size={36} />
                   <h4 className="font-bold text-slate-700 dark:text-slate-200">No active students</h4>
                   <p className="text-xs text-slate-500 mt-1">Student conversations will stream into this feed.</p>
@@ -511,7 +511,7 @@ const MentorDashboard = () => {
                 { label: "Rating", val: lectures?.length ? "4.9" : "New", icon: Star, color: "text-amber-500 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/10", border: "border-amber-100 dark:border-amber-900/30" },
                 { label: profile.isVerified ? "Verified" : "In review", val: profile.isVerified ? "✓" : "…", icon: BadgeCheck, color: profile.isVerified ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400", bg: profile.isVerified ? "bg-emerald-50 dark:bg-emerald-950/40" : "bg-amber-50 dark:bg-amber-900/10", border: profile.isVerified ? "border-emerald-100 dark:border-emerald-900/30" : "border-amber-100 dark:border-amber-900/30" },
               ].map((s, i) => (
-                <div key={i} className={`bg-white dark:bg-[#0d1520] p-5 rounded-2xl shadow-sm border ${s.border} flex items-center gap-4 hover:shadow-md hover:scale-[1.02] transition-all duration-300 cursor-default`}>
+                <div key={i} className={`bg-white dark:bg-[#111111] p-5 rounded-2xl shadow-sm border ${s.border} flex items-center gap-4 hover:shadow-md hover:scale-[1.02] transition-all duration-300 cursor-default`}>
                   <div className={`p-3.5 rounded-xl ${s.bg} ${s.color}`}><s.icon size={24} /></div>
                   <div><div className="font-extrabold text-2xl text-gray-800 dark:text-gray-100 leading-none mb-1">{s.val}</div><div className="text-xs text-gray-555 dark:text-gray-400 uppercase font-bold tracking-wide">{s.label}</div></div>
                 </div>
@@ -519,26 +519,26 @@ const MentorDashboard = () => {
             </div>
 
             {/* About Profile */}
-            <div className="bg-white dark:bg-[#0d1520] p-8 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm relative overflow-hidden">
+            <div className="bg-white dark:bg-[#111111] p-8 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm relative overflow-hidden">
               <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-gray-800 dark:text-white">
                 <span className="bg-teal-100/80 dark:bg-teal-900/20 p-2 rounded-lg text-teal-655 dark:text-[#2dd4bf]"><GraduationCap size={24} /></span> Biography & Overview
               </h2>
               <p className="text-gray-600 dark:text-gray-300 leading-loose text-lg whitespace-pre-wrap font-medium">{profile.about || "Write something about yourself to inspire students..."}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#151f2e] rounded-xl border border-slate-150/85 dark:border-slate-800 text-sm font-bold text-gray-650 dark:text-gray-300 flex items-center gap-2 transition">
+                <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#181818] rounded-xl border border-slate-150/85 dark:border-slate-800 text-sm font-bold text-gray-650 dark:text-gray-300 flex items-center gap-2 transition">
                   <GraduationCap size={18} className="text-gray-450" /> {profile.college || "University"}
                 </div>
-                <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#151f2e] rounded-xl border border-slate-150/85 dark:border-slate-800 text-sm font-bold text-gray-650 dark:text-gray-300 flex items-center gap-2 transition">
+                <div className="px-5 py-2.5 bg-slate-50 dark:bg-[#181818] rounded-xl border border-slate-150/85 dark:border-slate-800 text-sm font-bold text-gray-650 dark:text-gray-300 flex items-center gap-2 transition">
                   <div className="w-2 h-2 rounded-full bg-green-500"></div> {profile.branch || "Branch"}
                 </div>
               </div>
             </div>
 
             {/* Resources list upload */}
-            <div className="bg-white dark:bg-[#0d1520] p-8 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm">
+            <div className="bg-white dark:bg-[#111111] p-8 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm">
               <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-8">Uploaded Resources <span className="text-slate-400 font-medium ml-2 text-lg">({lectures?.length || 0})</span></h2>
               {lectures?.length === 0 ? (
-                <div className="text-center py-16 bg-slate-50 dark:bg-[#151f2e]/20 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-850">
+                <div className="text-center py-16 bg-slate-50 dark:bg-[#181818]/20 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-850">
                   <Video className="mx-auto text-gray-300 mb-4" size={56} />
                   <h3 className="text-gray-800 dark:text-white font-bold text-lg">No content yet</h3>
                   <p className="text-slate-500 font-medium mt-1">Upload YouTube links of your lectures.</p>
@@ -548,7 +548,7 @@ const MentorDashboard = () => {
                   {lectures.map(l => {
                     const vidId = getYouTubeID(l.url);
                     return (
-                      <div key={l._id} className="bg-white dark:bg-[#151f2e]/40 rounded-2xl overflow-hidden border border-slate-150/80 dark:border-slate-800/80 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
+                      <div key={l._id} className="bg-white dark:bg-[#181818]/40 rounded-2xl overflow-hidden border border-slate-150/80 dark:border-slate-800/80 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
                         <div className="h-48 bg-gray-900 relative overflow-hidden">
                           <img src={vidId ? `https://img.youtube.com/vi/${vidId}/mqdefault.jpg` : "https://via.placeholder.com/300x200"} className="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-100 transition duration-700" alt="Thumb" />
                           <a href={l.url} target="_blank" rel="noreferrer" className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition">
@@ -575,7 +575,7 @@ const MentorDashboard = () => {
           <div className="space-y-8">
             
             {/* SESSIONS SCHEDULER */}
-            <div className="bg-white dark:bg-[#0d1520] rounded-3xl shadow-xl shadow-teal-100/5 dark:shadow-teal-950/10 border border-slate-150/80 dark:border-slate-800/80 overflow-hidden">
+            <div className="bg-white dark:bg-[#111111] rounded-3xl shadow-xl shadow-teal-100/5 dark:shadow-teal-950/10 border border-slate-150/80 dark:border-slate-800/80 overflow-hidden">
               <div className="bg-gradient-to-r from-teal-600 to-cyan-600 p-6 text-white relative overflow-hidden">
                 <h3 className="font-bold text-xl flex items-center gap-2"><Calendar size={22} className="text-teal-200 animate-pulse" /> Schedule Class</h3>
                 <p className="text-teal-100 text-sm mt-1 font-medium">Create a new live classroom for students.</p>
@@ -583,16 +583,16 @@ const MentorDashboard = () => {
               <div className="p-6 space-y-5">
                 <div>
                   <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Topic</label>
-                  <input value={schedule.topic} onChange={e => setSchedule({ ...schedule, topic: e.target.value })} placeholder="e.g. Weekly Doubt Clearing" className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#151f2e] focus:bg-white dark:focus:bg-[#0d1520] dark:text-white transition-all font-medium" />
+                  <input value={schedule.topic} onChange={e => setSchedule({ ...schedule, topic: e.target.value })} placeholder="e.g. Weekly Doubt Clearing" className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Date</label>
-                    <input type="date" value={schedule.date} onChange={e => setSchedule({ ...schedule, date: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#151f2e] focus:bg-white dark:focus:bg-[#0d1520] dark:text-white transition-all font-medium text-sm font-sans" />
+                    <input type="date" value={schedule.date} onChange={e => setSchedule({ ...schedule, date: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium text-sm font-sans" />
                   </div>
                   <div>
                     <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Time</label>
-                    <input type="time" value={schedule.startTime} onChange={e => setSchedule({ ...schedule, startTime: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#151f2e] focus:bg-white dark:focus:bg-[#0d1520] dark:text-white transition-all font-medium text-sm font-sans" />
+                    <input type="time" value={schedule.startTime} onChange={e => setSchedule({ ...schedule, startTime: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium text-sm font-sans" />
                   </div>
                 </div>
                 <button onClick={handleScheduleClass} className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-4 rounded-xl font-bold hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/20 hover:-translate-y-0.5 transition-all flex justify-center gap-2 items-center group active:scale-95 duration-200">
@@ -601,11 +601,11 @@ const MentorDashboard = () => {
               </div>
 
               {sessions?.length > 0 && (
-                <div className="border-t border-slate-150 dark:border-slate-850 bg-slate-50 dark:bg-[#151f2e]/20 p-4">
+                <div className="border-t border-slate-150 dark:border-slate-850 bg-slate-50 dark:bg-[#181818]/20 p-4">
                   <h4 className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-3 px-2">Upcoming Classes</h4>
                   <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-1">
                     {sessions.map(s => (
-                      <div key={s._id} className="bg-white dark:bg-[#0d1520] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex justify-between items-center group hover:border-teal-300 dark:hover:border-teal-800 transition-colors shadow-sm">
+                      <div key={s._id} className="bg-white dark:bg-[#111111] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex justify-between items-center group hover:border-teal-300 dark:hover:border-teal-800 transition-colors shadow-sm">
                         <div>
                           <div className="font-bold text-gray-800 dark:text-slate-200 text-sm mb-1">{s.title}</div>
                           <div className="text-xs text-teal-600 dark:text-teal-400 font-bold bg-teal-50 dark:bg-teal-950/40 px-2 py-1 rounded-md inline-block border border-teal-150 dark:border-teal-900/30">
@@ -623,7 +623,7 @@ const MentorDashboard = () => {
             </div>
 
             {/* REQUESTS CARD */}
-            <div className="bg-white dark:bg-[#0d1520] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#111111] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
               <div className="p-5 border-b border-slate-150 dark:border-slate-800 flex items-center justify-between">
                 <h3 className="font-bold text-lg text-gray-800 dark:text-white flex items-center gap-2"><Users size={20} className="text-cyan-600" /> Student Booking Requests</h3>
                 <span className="bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-400 text-xs font-bold px-2 py-1 rounded-full border border-teal-100 dark:border-teal-900/30">{bookings?.length || 0} New</span>
@@ -641,7 +641,7 @@ const MentorDashboard = () => {
                         <span className="text-[10px] uppercase font-bold text-gray-400 dark:text-slate-400 tracking-wide font-mono">{new Date(b.date).toLocaleDateString()}</span>
                       </div>
                       {b.message ? (
-                        <p className="text-sm text-gray-600 dark:text-gray-300 bg-slate-500/5 dark:bg-[#151f2e] p-2.5 border border-slate-200 dark:border-slate-850 rounded-lg leading-relaxed">&quot;{b.message}&quot;</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 bg-slate-500/5 dark:bg-[#181818] p-2.5 border border-slate-200 dark:border-slate-850 rounded-lg leading-relaxed">&quot;{b.message}&quot;</p>
                       ) : <span className="text-xs text-gray-400 italic">No message attached</span>}
                       <div className="mt-3 flex gap-2">
                         <button className="flex-1 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 py-2 rounded-lg text-slate-700 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Dismiss</button>
@@ -654,7 +654,7 @@ const MentorDashboard = () => {
             </div>
 
             {/* CONTENT UPLOAD */}
-            <div className="bg-white dark:bg-[#0d1520] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#111111] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 overflow-hidden shadow-sm">
               <div className="bg-gradient-to-r from-teal-600 to-cyan-600 p-6 text-white relative overflow-hidden">
                 <h3 className="font-bold text-xl relative z-10 flex items-center gap-2"><UploadCloud size={22} className="text-teal-200 animate-pulse" /> Upload Content</h3>
                 <p className="text-teal-100 text-sm mt-1 font-medium font-sans">Share video links with students</p>

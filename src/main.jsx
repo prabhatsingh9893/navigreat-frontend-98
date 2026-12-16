@@ -5,7 +5,6 @@ import './index.css'
 import { BrowserRouter } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { initSecurity } from './utils/security'
-import { ThemeProvider } from './context/ThemeContext.jsx'
 
 // Keep existing email links and bookmarks working after the router migration.
 function upgradeHashRoute() {
@@ -25,13 +24,11 @@ initSecurity();
 ReactDOM.createRoot(document.getElementById('root')).render(
   //<React.StrictMode>
   <BrowserRouter>
-    <ThemeProvider>
       {/* reducedMotion="user" makes all framer-motion animations respect the
           OS "reduce motion" setting (disables transforms, keeps opacity). */}
       <MotionConfig reducedMotion="user">
         <App />
       </MotionConfig>
-    </ThemeProvider>
   </BrowserRouter>
   //</React.StrictMode>,
 )

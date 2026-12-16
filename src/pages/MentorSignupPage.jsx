@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
 import toast from 'react-hot-toast';
-import { ArrowLeft, User as UserIcon, Lock, Mail, ChevronRight, Briefcase, GraduationCap, Sparkles, Loader2, UploadCloud, Sun, Moon } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { ArrowLeft, User as UserIcon, Lock, Mail, ChevronRight, Briefcase, GraduationCap, Sparkles, Loader2, UploadCloud, } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 function MentorSignupPage() {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
   const [formData, setFormData] = useState({
     username: '',
@@ -94,7 +92,7 @@ function MentorSignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-mesh-hero dark:bg-[#0b141a] flex relative overflow-hidden">
+    <div className="min-h-screen bg-mesh-hero dark:bg-[#080808] flex relative overflow-hidden">
       {/* LEFT: Illustrative Side (Desktop Only) */}
       <div className="hidden lg:flex w-1/2 bg-slate-100 dark:bg-slate-900 relative items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80')] bg-cover bg-center opacity-20"></div>
@@ -154,13 +152,11 @@ function MentorSignupPage() {
       </div>
 
       {/* RIGHT: Mentor Registration Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-slate-50 dark:bg-[#080d14] relative overflow-y-auto py-20">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-slate-50 dark:bg-[#080808] relative overflow-y-auto py-20">
         <Link to="/" className="absolute top-8 left-8 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-2 font-medium transition-colors">
           <ArrowLeft size={20} /> Back to Home
         </Link>
-        <button type="button" aria-label="Toggle dark mode" onClick={toggleTheme} className="absolute top-8 right-8 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
+
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}

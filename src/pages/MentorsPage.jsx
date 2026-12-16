@@ -63,12 +63,12 @@ function MentorsPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#080d14] overflow-x-hidden">
+    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#080808] overflow-x-hidden">
 
       {/* ====== HERO ====== */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         {/* Gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-900 via-cyan-900 to-slate-900" />
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
         {/* Orbs */}
         <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-teal-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-cyan-600/15 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
@@ -124,7 +124,7 @@ function MentorsPage() {
         </div>
 
         {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-50 dark:from-[#080d14] to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-50 dark:from-[#080808] to-transparent" />
       </section>
 
       {/* ====== FILTERS + GRID ====== */}

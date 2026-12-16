@@ -29,7 +29,7 @@ const DashboardPage = () => {
   }, [navigate]);
 
   return (
-    <div className="h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-[#080d14]">
+    <div className="h-screen w-full flex items-center justify-center bg-slate-50 dark:bg-[#080808]">
       <Loader text="Loading your dashboard..." />
     </div>
   );

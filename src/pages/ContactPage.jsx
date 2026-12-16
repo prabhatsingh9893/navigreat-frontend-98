@@ -77,11 +77,11 @@ function ContactPage() {
   ];
 
   return (
-    <PageTransition className="pt-20 bg-slate-50 dark:bg-[#080d14] min-h-screen">
+    <PageTransition className="pt-20 bg-slate-50 dark:bg-[#080808] min-h-screen">
 
       {/* 1. HERO SECTION */}
       <section className="relative py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-900 via-cyan-900 to-sky-900" />
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
         <div className="absolute top-0 left-0 w-96 h-96 bg-teal-500/30 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
         <div className="absolute inset-0 opacity-10"
@@ -120,7 +120,7 @@ function ContactPage() {
                     href={item.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-[#202c33] border border-gray-100 dark:border-[#2a3942] hover:shadow-lg transition-all duration-300 group"
+                    className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-[#181818] border border-gray-100 dark:border-[#343434] hover:shadow-lg transition-all duration-300 group"
                   >
                     <div className={`p-3 rounded-full ${item.bg} ${item.color} ${item.hover} transition-colors duration-300`}>
                       {item.icon}
@@ -134,7 +134,7 @@ function ContactPage() {
               </div>
 
               {/* Social Media Links */}
-              <div className="mt-8 pt-8 border-t border-gray-200 dark:border-[#2a3942]">
+              <div className="mt-8 pt-8 border-t border-gray-200 dark:border-[#343434]">
                 <h3 className="text-sm font-bold text-gray-500 dark:text-[#8696a0] uppercase tracking-wider mb-4">Follow Us</h3>
                 <div className="flex gap-4">
                   {[
@@ -149,7 +149,7 @@ function ContactPage() {
                       href={href}
                       target={href !== '#' ? '_blank' : undefined}
                       rel={href !== '#' ? 'noopener noreferrer' : undefined}
-                      className="p-3 bg-white dark:bg-[#202c33] border border-gray-200 dark:border-[#2a3942] rounded-full text-gray-500 dark:text-[#8696a0] hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-200 transition-colors shadow-sm"
+                      className="p-3 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#343434] rounded-full text-gray-500 dark:text-[#8696a0] hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-200 transition-colors shadow-sm"
                     >
                       <Icon size={20} />
                     </motion.a>
@@ -162,7 +162,7 @@ function ContactPage() {
           {/* 3. CONTACT FORM (Right Side - Wider) */}
           <div className="lg:col-span-2">
             <FadeIn delay={0.4}>
-              <div className="bg-white dark:bg-[#202c33] rounded-3xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 overflow-hidden border border-gray-100 dark:border-[#2a3942]">
+              <div className="bg-white dark:bg-[#181818] rounded-3xl shadow-xl shadow-gray-200/50 dark:shadow-black/20 overflow-hidden border border-gray-100 dark:border-[#343434]">
                 <div className="p-8 md:p-10">
                   <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Send us a message</h2>
 
@@ -176,7 +176,7 @@ function ContactPage() {
                           value={formData.name}
                           onChange={handleChange}
                           required
-                          className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
+                          className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#343434] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
                           placeholder="Your full name"
                         />
                       </div>
@@ -188,7 +188,7 @@ function ContactPage() {
                           value={formData.email}
                           onChange={handleChange}
                           required
-                          className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
+                          className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#343434] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
                           placeholder="you@example.com"
                         />
                       </div>
@@ -201,7 +201,7 @@ function ContactPage() {
                         name="subject"
                         value={formData.subject}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
+                        className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#343434] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
                         placeholder="What is this about?"
                       />
                     </div>
@@ -214,7 +214,7 @@ function ContactPage() {
                         onChange={handleChange}
                         rows="5"
                         required
-                        className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111b21] border border-gray-200 dark:border-[#2a3942] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all resize-none"
+                        className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#343434] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all resize-none"
                         placeholder="Tell us how we can help..."
                       ></textarea>
                     </div>
@@ -239,8 +239,8 @@ function ContactPage() {
 
         {/* 4. MAP SECTION */}
         <FadeIn delay={0.6} className="mt-16">
-          <div className="rounded-3xl overflow-hidden shadow-lg border border-gray-200 dark:border-[#2a3942] h-96 relative group">
-            <div className="absolute inset-0 bg-gray-200 dark:bg-[#202c33] animate-pulse -z-10"></div>
+          <div className="rounded-3xl overflow-hidden shadow-lg border border-gray-200 dark:border-[#343434] h-96 relative group">
+            <div className="absolute inset-0 bg-gray-200 dark:bg-[#181818] animate-pulse -z-10"></div>
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3666.292276902257!2d77.40280831496734!3d23.21319798485295!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397c42e43939c5ab%3A0x6901f463327f311!2sMaulana%20Azad%20National%20Institute%20of%20Technology%2C%20Bhopal!5e0!3m2!1sen!2sin!4v1672323456789!5m2!1sen!2sin"
               width="100%"
@@ -251,7 +251,7 @@ function ContactPage() {
               referrerPolicy="no-referrer-when-downgrade"
               className="w-full h-full grayscale hover:grayscale-0 transition-all duration-700 opacity-90 hover:opacity-100"
             ></iframe>
-            <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-[#202c33]/90 backdrop-blur-md px-4 py-2 rounded-lg text-xs font-bold shadow-sm pointer-events-none">
+            <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-[#181818]/90 backdrop-blur-md px-4 py-2 rounded-lg text-xs font-bold shadow-sm pointer-events-none">
               📍 MANIT Bhopal Campus
             </div>
           </div>

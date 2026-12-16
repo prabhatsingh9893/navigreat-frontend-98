@@ -7,9 +7,9 @@
 @layer base {
   :root {
     /* ===== SUMMIT IDENTITY ===== */
-    --primary: #2563eb;        /* blue-600 */
-    --primary-light: #60a5fa;  /* blue-400 */
-    --secondary: #0284c7;      /* sky-600 */
+    --primary: #087c68;        /* blue-600 */
+    --primary-light: #69efcf;  /* blue-400 */
+    --secondary: #086353;      /* sky-600 */
     --accent: #f59e0b;         /* gold/amber — signature spark */
     --success: #10b981;
     --warning: #f59e0b;
@@ -17,9 +17,9 @@
 
     /* Premium Gradient */
     --grad-hero: linear-gradient(135deg, #06141c, #083344, #0e2a3a);
-    --grad-primary: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+    --grad-primary: linear-gradient(135deg, #087c68 0%, #086353 100%);
     --grad-accent: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-    --grad-blue: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #0ea5e9 100%);
+    --grad-blue: linear-gradient(135deg, #69efcf 0%, #49dcb5 50%, #39c6a5 100%);
 
     /* Shadows */
     --shadow-glow-blue: 0 0 40px rgba(37, 99, 235, 0.18);
@@ -47,7 +47,7 @@
   body {
     font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
     @apply bg-slate-50 text-slate-900 antialiased;
-    @apply dark:bg-[#080d14] dark:text-[#e2e8f0];
+    @apply dark:bg-[#080808] dark:text-[#e2e8f0];
     overflow-x: hidden;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
@@ -95,15 +95,7 @@
 
 /* Premium gradient backgrounds */
 @layer utilities {
-  .bg-mesh-hero {
-    background-color: #06141c;
-    background-image:
-      radial-gradient(at 40% 20%, hsla(217, 91%, 56%, 0.32) 0px, transparent 50%),
-      radial-gradient(at 80% 0%, hsla(200, 95%, 48%, 0.22) 0px, transparent 50%),
-      radial-gradient(at 0% 50%, hsla(220, 89%, 48%, 0.16) 0px, transparent 50%),
-      radial-gradient(at 80% 50%, hsla(38, 92%, 50%, 0.10) 0px, transparent 50%),
-      radial-gradient(at 0% 100%, hsla(210, 95%, 42%, 0.20) 0px, transparent 50%);
-  }
+  .bg-mesh-hero { background: radial-gradient(ellipse at top right, #102b25, transparent 60%), #080808; }
 
   .bg-mesh-light {
     background-color: #f0f7ff;
@@ -120,12 +112,12 @@
 /* Gradient text utilities */
 .text-gradient {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  background-image: linear-gradient(135deg, #087c68 0%, #086353 100%);
 }
 
 .text-gradient-blue {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #0ea5e9 100%);
+  background-image: linear-gradient(135deg, #69efcf 0%, #49dcb5 50%, #39c6a5 100%);
 }
 
 .text-gradient-warm {
@@ -135,7 +127,7 @@
 
 .text-gradient-cyan {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
+  background-image: linear-gradient(135deg, #69efcf 0%, #49dcb5 100%);
 }
 
 /* Premium badge */
@@ -146,7 +138,7 @@
   content: '';
   position: absolute;
   inset: -1px;
-  background: linear-gradient(135deg, #2563eb, #0284c7);
+  background: linear-gradient(135deg, #087c68, #086353);
   border-radius: inherit;
   z-index: -1;
   opacity: 0.3;
@@ -157,12 +149,12 @@
 .border-gradient {
   position: relative;
   background: linear-gradient(white, white) padding-box,
-              linear-gradient(135deg, #2563eb, #0284c7) border-box;
+              linear-gradient(135deg, #087c68, #086353) border-box;
   border: 2px solid transparent;
 }
 .dark .border-gradient {
   background: linear-gradient(#1e293b, #1e293b) padding-box,
-              linear-gradient(135deg, #2563eb, #0284c7) border-box;
+              linear-gradient(135deg, #087c68, #086353) border-box;
 }
 
 /* Floating animation */
@@ -185,7 +177,7 @@
 }
 
 .shimmer-btn {
-  background: linear-gradient(90deg, #2563eb 0%, #0284c7 25%, #2563eb 50%, #2563eb 100%);
+  background: linear-gradient(90deg, #087c68 0%, #086353 25%, #087c68 50%, #087c68 100%);
   background-size: 200% auto;
   animation: shimmer 3s linear infinite;
 }
@@ -235,7 +227,7 @@
   left: 0;
   width: 60%;
   height: 3px;
-  background: linear-gradient(135deg, #2563eb, #0284c7);
+  background: linear-gradient(135deg, #087c68, #086353);
   border-radius: 2px;
 }
 

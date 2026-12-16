@@ -137,12 +137,12 @@ const StudentDashboard = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] font-sans pb-20 relative animate-pulse">
-      <div className="h-[72px] bg-white dark:bg-[#0d1117] border-b border-slate-200/60 dark:border-white/[0.06]" />
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080808] font-sans pb-20 relative animate-pulse">
+      <div className="h-[72px] bg-white dark:bg-[#080808] border-b border-slate-200/60 dark:border-white/[0.06]" />
       <div className="h-72 bg-slate-200 dark:bg-slate-800" />
       <div className="max-w-7xl mx-auto px-6 -mt-32 relative z-10 space-y-6">
         <div className="flex items-end gap-8 mb-12">
-          <div className="w-48 h-48 rounded-full bg-slate-300 dark:bg-slate-700 border-[6px] border-white dark:border-[#080d14] shadow-2xl" />
+          <div className="w-48 h-48 rounded-full bg-slate-300 dark:bg-slate-700 border-[6px] border-white dark:border-[#080808] shadow-2xl" />
           <div className="flex-1 space-y-3">
             <div className="h-8 bg-slate-300 dark:bg-slate-700 rounded-lg w-1/3" />
             <div className="h-5 bg-slate-300 dark:bg-slate-700 rounded-lg w-1/4" />
@@ -153,12 +153,12 @@ const StudentDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#080d14] font-sans pb-20 relative transition-colors duration-500">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080808] font-sans pb-20 relative transition-colors duration-500">
       
       {/* Edit Profile Modal */}
       {isEditing && (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#0d1520] dark:text-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto border border-slate-150/80 dark:border-slate-800/80 animate-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#111111] dark:text-slate-200 rounded-3xl w-full max-w-2xl shadow-2xl p-6 flex flex-col max-h-[90vh] overflow-y-auto border border-slate-150/80 dark:border-slate-800/80 animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-6 border-b border-slate-150 dark:border-slate-800 pb-4">
               <h3 className="text-xl font-bold">Edit Profile</h3>
               <button onClick={() => setIsEditing(false)} className="hover:bg-gray-100 dark:hover:bg-slate-850 p-2 rounded-full"><X /></button>
@@ -179,11 +179,11 @@ const StudentDashboard = () => {
             </div>
 
             <div className="space-y-4">
-              <input value={editForm.username} onChange={e => setEditForm({ ...editForm, username: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Full Name" />
-              <textarea value={editForm.about} onChange={e => setEditForm({ ...editForm, about: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" rows="4" placeholder="About yourself..." />
+              <input value={editForm.username} onChange={e => setEditForm({ ...editForm, username: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Full Name" />
+              <textarea value={editForm.about} onChange={e => setEditForm({ ...editForm, about: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" rows="4" placeholder="About yourself..." />
               <div className="grid md:grid-cols-2 gap-4">
-                <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
-                <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#151f2e] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
+                <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
+                <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
               </div>
             </div>
             <button onClick={handleSaveProfile} className="mt-6 w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3.5 rounded-xl font-bold hover:from-teal-700 hover:to-cyan-700 shadow-lg flex items-center justify-center gap-2 transition"><Save size={18} /> Save Changes</button>
@@ -266,7 +266,7 @@ const StudentDashboard = () => {
                 { label: "Confirmed", val: bookings?.filter(b => b.status === 'confirmed').length || 0, icon: CheckCircle, color: "text-emerald-500 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-950/40", border: "border-emerald-150/40 dark:border-emerald-900/30", glow: "hover:shadow-emerald-500/10" },
                 { label: "Pending", val: bookings?.filter(b => b.status !== 'confirmed' && b.status !== 'failed').length || 0, icon: Clock, color: "text-amber-500 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/10", border: "border-amber-150/40 dark:border-amber-900/30", glow: "hover:shadow-amber-500/10" },
               ].map((s, i) => (
-                <div key={i} className={`bg-white dark:bg-[#0d1520] p-5 rounded-2xl border ${s.border} flex flex-col sm:flex-row items-center gap-3 sm:gap-4 hover:border-blue-400/40 hover:scale-[1.03] transition-all duration-300 shadow-sm ${s.glow} cursor-default text-center sm:text-left`}>
+                <div key={i} className={`bg-white dark:bg-[#111111] p-5 rounded-2xl border ${s.border} flex flex-col sm:flex-row items-center gap-3 sm:gap-4 hover:border-blue-400/40 hover:scale-[1.03] transition-all duration-300 shadow-sm ${s.glow} cursor-default text-center sm:text-left`}>
                   <div className={`p-3 rounded-xl ${s.color} ${s.bg}`}><s.icon size={22} /></div>
                   <div>
                     <div className="font-black text-2xl text-slate-800 dark:text-slate-100 leading-none mb-1">{s.val}</div>
@@ -277,7 +277,7 @@ const StudentDashboard = () => {
             </div>
 
             {/* Active Mentors Catalog list */}
-            <div className="bg-white dark:bg-[#0d1520] p-6 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm space-y-6">
+            <div className="bg-white dark:bg-[#111111] p-6 rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
                 <h2 className="text-xl font-bold flex items-center gap-2.5 text-slate-800 dark:text-white">
                   <Compass className="w-5 h-5 text-blue-500 animate-spin-slow" /> Active Mentor Directory
@@ -289,7 +289,7 @@ const StudentDashboard = () => {
 
               <div className="grid grid-cols-1 gap-4">
                 {mentorsList.length === 0 ? (
-                  <div className="text-center py-10 bg-slate-50 dark:bg-[#151f2e]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                  <div className="text-center py-10 bg-slate-50 dark:bg-[#181818]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                     <Users className="mx-auto text-slate-350 mb-3" size={32} />
                     <h4 className="font-bold text-slate-700 dark:text-slate-200">No mentors available</h4>
                   </div>
@@ -321,7 +321,7 @@ const StudentDashboard = () => {
             </div>
 
             {/* MY REQUESTS SECTION */}
-            <div className="bg-white dark:bg-[#0d1520] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
+            <div className="bg-white dark:bg-[#111111] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm overflow-hidden">
               <div className="p-6 border-b border-slate-150 dark:border-slate-800 flex items-center justify-between">
                 <h3 className="font-bold text-xl text-gray-800 dark:text-white flex items-center gap-2"><Clock size={22} className="text-teal-650" /> My Booking Requests</h3>
               </div>
@@ -337,7 +337,7 @@ const StudentDashboard = () => {
                   </div>
                 ) : (
                   bookings?.map((b) => (
-                    <div key={b._id} className="p-6 hover:bg-slate-50 dark:hover:bg-[#151f2e]/60 transition duration-300">
+                    <div key={b._id} className="p-6 hover:bg-slate-50 dark:hover:bg-[#181818]/60 transition duration-300">
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <h4 className="font-bold text-slate-850 dark:text-white text-md">Mentor: {b.mentorName || "Unknown Guide"}</h4>
@@ -351,7 +351,7 @@ const StudentDashboard = () => {
                           <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider scale-95 border border-yellow-500/20 shadow-sm shadow-yellow-500/10">Pending Payment</span>
                         )}
                       </div>
-                      <p className="text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#151f2e] p-3 border border-slate-200 dark:border-slate-800/80 rounded-xl italic text-sm mt-3 leading-relaxed">&quot;{b.message}&quot;</p>
+                      <p className="text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#181818] p-3 border border-slate-200 dark:border-slate-800/80 rounded-xl italic text-sm mt-3 leading-relaxed">&quot;{b.message}&quot;</p>
                     </div>
                   ))
                 )}
@@ -383,7 +383,7 @@ const StudentDashboard = () => {
             </div>
 
             {/* Quick links Card */}
-            <div className="bg-white dark:bg-[#0d1520] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 p-6 space-y-3 shadow-sm">
+            <div className="bg-white dark:bg-[#111111] rounded-3xl border border-slate-150/80 dark:border-slate-800/80 p-6 space-y-3 shadow-sm">
               <h3 className="font-extrabold text-slate-800 dark:text-white mb-4">Student Shortcuts</h3>
               <button onClick={() => navigate('/mentors')} className="w-full bg-slate-50 hover:bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-850 p-4 rounded-xl font-bold text-slate-700 dark:text-slate-350 hover:text-blue-600 flex items-center justify-between transition group">
                 <span className="flex items-center gap-3"><Compass size={20} className="text-slate-450" /> Browse Mentors</span>

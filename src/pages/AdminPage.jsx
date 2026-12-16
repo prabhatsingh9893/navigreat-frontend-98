@@ -103,13 +103,13 @@ const AdminPage = () => {
     };
 
     if (loading) return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0b141a]">
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#080808]">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
         </div>
     );
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-[#0b141a] pb-20 pt-24 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-gray-50 dark:bg-[#080808] pb-20 pt-24 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto space-y-6">
 
                 {/* Header Section */}
@@ -121,7 +121,7 @@ const AdminPage = () => {
                         <p className="text-gray-500 dark:text-gray-400 mt-1">Manage users, approve mentors, and oversee the platform.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button onClick={exportCSV} className="flex items-center gap-2 bg-white dark:bg-[#202c33] dark:text-[#e9edef] border border-gray-300 dark:border-[#2a3942] px-4 py-2 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:hover:bg-[#111b21] transition">
+                        <button onClick={exportCSV} className="flex items-center gap-2 bg-white dark:bg-[#181818] dark:text-[#e9edef] border border-gray-300 dark:border-[#343434] px-4 py-2 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:hover:bg-[#111111] transition">
                             <Download size={18} /> Export CSV
                         </button>
                     </div>
@@ -136,20 +136,20 @@ const AdminPage = () => {
                 </div>
 
                 {/* Main Content */}
-                <div className="bg-white dark:bg-[#202c33] rounded-2xl shadow-sm border border-gray-200 dark:border-[#2a3942] overflow-hidden">
+                <div className="bg-white dark:bg-[#181818] rounded-2xl shadow-sm border border-gray-200 dark:border-[#343434] overflow-hidden">
                     {/* Tabs & Search */}
-                    <div className="p-4 border-b border-gray-200 dark:border-[#2a3942] flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50/50 dark:bg-[#202c33]">
-                        <div className="flex bg-gray-200/80 dark:bg-[#0b141a] p-1 rounded-xl">
+                    <div className="p-4 border-b border-gray-200 dark:border-[#343434] flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50/50 dark:bg-[#181818]">
+                        <div className="flex bg-gray-200/80 dark:bg-[#080808] p-1 rounded-xl">
                             <button
                                 onClick={() => setActiveTab('pending')}
-                                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'pending' ? 'bg-white dark:bg-[#202c33] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
+                                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'pending' ? 'bg-white dark:bg-[#181818] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
                             >
                                 Pending Verifications
                                 {stats.pending > 0 && <span className="ml-2 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">{stats.pending}</span>}
                             </button>
                             <button
                                 onClick={() => setActiveTab('all')}
-                                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'all' ? 'bg-white dark:bg-[#202c33] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
+                                className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'all' ? 'bg-white dark:bg-[#181818] text-blue-600 dark:text-blue-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
                             >
                                 All Users
                             </button>
@@ -162,7 +162,7 @@ const AdminPage = () => {
                                 placeholder="Search by name or email..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 dark:border-[#2a3942] bg-white dark:bg-[#0b141a] text-gray-900 dark:text-[#e9edef] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 dark:border-[#343434] bg-white dark:bg-[#080808] text-gray-900 dark:text-[#e9edef] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                             />
                         </div>
                     </div>
@@ -171,7 +171,7 @@ const AdminPage = () => {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-gray-50 dark:bg-[#111b21] border-b border-gray-200 dark:border-[#2a3942] text-xs uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider">
+                                <tr className="bg-gray-50 dark:bg-[#111111] border-b border-gray-200 dark:border-[#343434] text-xs uppercase text-gray-500 dark:text-gray-400 font-bold tracking-wider">
                                     <th className="px-6 py-4">User</th>
                                     <th className="px-6 py-4">Role</th>
                                     <th className="px-6 py-4">Status</th>
@@ -179,7 +179,7 @@ const AdminPage = () => {
                                     <th className="px-6 py-4 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100 dark:divide-[#2a3942]">
+                            <tbody className="divide-y divide-gray-100 dark:divide-[#343434]">
                                 {filteredUsers.length === 0 ? (
                                     <tr>
                                         <td colSpan="5" className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
@@ -188,7 +188,7 @@ const AdminPage = () => {
                                     </tr>
                                 ) : (
                                     filteredUsers.map(u => (
-                                        <tr key={u._id} className="hover:bg-gray-50/50 dark:hover:bg-[#111b21] transition duration-150">
+                                        <tr key={u._id} className="hover:bg-gray-50/50 dark:hover:bg-[#111111] transition duration-150">
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-3">
                                                     <Avatar name={u.username} src={u.image} size="w-10 h-10" />
@@ -249,7 +249,7 @@ const AdminPage = () => {
 };
 
 const StatCard = ({ label, value, icon: Icon, color }) => (
-    <div className={`bg-white dark:bg-[#202c33] p-5 rounded-2xl border border-gray-100 dark:border-[#2a3942] shadow-sm flex items-center gap-4`}>
+    <div className={`bg-white dark:bg-[#181818] p-5 rounded-2xl border border-gray-100 dark:border-[#343434] shadow-sm flex items-center gap-4`}>
         <div className={`p-3 rounded-xl bg-${color}-50 dark:bg-${color}-900/20 text-${color}-600 dark:text-${color}-400`}>
             <Icon size={24} />
         </div>

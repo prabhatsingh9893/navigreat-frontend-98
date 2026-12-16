@@ -42,12 +42,12 @@ const teamHighlights = [
 const AboutPage = () => {
   return (
     <PageTransition>
-      <div className="font-sans bg-slate-50 dark:bg-[#080d14] text-slate-900 dark:text-slate-100 pt-20">
+      <div className="font-sans bg-slate-50 dark:bg-[#080808] text-slate-900 dark:text-slate-100 pt-20">
 
         {/* ====== 1. HERO ====== */}
         <section className="relative py-28 overflow-hidden">
           {/* Gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-900 via-cyan-900 to-sky-900" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
           {/* Orbs */}
           <div className="absolute top-0 left-0 w-96 h-96 bg-teal-500/30 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
@@ -191,11 +191,11 @@ const AboutPage = () => {
         </section>
 
         {/* ====== 5. CTA ====== */}
-        <section className="py-24 bg-slate-50 dark:bg-[#080d14]">
+        <section className="py-24 bg-slate-50 dark:bg-[#080808]">
           <div className="container mx-auto px-6">
             <FadeIn>
               <div className="relative overflow-hidden rounded-3xl p-12 md:p-16 text-center"
-                style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0284c7 50%, #0ea5e9 100%)' }}
+                style={{ background: 'linear-gradient(135deg, #111, #102924)' }}
               >
                 <div className="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
