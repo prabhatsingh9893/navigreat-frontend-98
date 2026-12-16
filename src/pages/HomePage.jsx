@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar';
 import PageTransition from '../components/PageTransition';
 import { questions } from '../seo.js';
 
+const CampusScene = React.lazy(() => import('../components/CampusScene.jsx'));
 const steps = [
   ['Choose a mentor', 'Compare colleges, branches and fees.'],
   ['Pick a time', 'Book a slot that fits your schedule.'],
@@ -63,18 +64,21 @@ function HomePage() {
   return (
     <PageTransition className="pt-0">
       <div className="dark bg-[#080808] text-white">
-        <section className="relative isolate flex min-h-[min(85svh,850px)] items-end overflow-hidden bg-black">
-          <img src="/campus-mentorship.jpg" alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[center_38%]"/>
-          <div className="absolute inset-0 -z-10" style={{background:'linear-gradient(90deg,#000f,#000d 30%,#0005 72%,#0002),linear-gradient(180deg,#000d,transparent 30%,#0008)'}} />
-          <div className={wrap + ' w-full pt-40 pb-16 md:pb-24'}>
+        <section className="bg-black overflow-hidden">
+          <div className={wrap + ' grid grid-cols-1 items-center md:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] min-h-[min(84svh,800px)] pt-28 pb-8 md:pb-16'}>
+            <div>
             <p className="text-xs font-bold uppercase tracking-[.2em] text-[#9efae3]">01 &nbsp; / &nbsp; College mentorship</p>
-            <h1 className="mt-6 text-[clamp(2.35rem,6.1vw,5.75rem)] !leading-[1.04] font-extrabold tracking-[-.055em] !text-white">
+            <h1 className="mt-6 text-[clamp(2.2rem,5vw,4.1rem)] !leading-[1.04] font-extrabold tracking-[-.055em] !text-white">
               Ask someone<br/>who’s <span className="text-[#69efcf]">been there.</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg text-neutral-100">Talk to IIT and NIT seniors about the choices ahead, from picking your branch to preparing for your first interview.</p>
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <Link to="/mentors" className="inline-flex items-center gap-5 rounded-xl bg-[#69efcf] px-6 py-4 font-bold text-black hover:bg-[#a1ffe8]">Explore mentors <ArrowRight size={19}/></Link>
               {currentUser && <Link to={currentUser.role === 'mentor' ? '/dashboard/mentor' : '/dashboard/student'}>My workspace ↗</Link>}
+            </div>
+            </div>
+            <div className="relative w-full max-w-[560px] mx-auto aspect-square" style={{background:'radial-gradient(ellipse,#104c42 0%,#05221f 42%,transparent 71%)'}}>
+              <React.Suspense fallback={null}><CampusScene /></React.Suspense>
             </div>
           </div>
         </section>
