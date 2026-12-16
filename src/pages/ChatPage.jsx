@@ -1,3 +1,4 @@
+import { chatCache, mergeMessages, rememberThread } from './chatCache';
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { io } from "socket.io-client";
@@ -21,7 +22,7 @@ const socket = io(SOCKET_URL, {
 const ChatPage = () => {
     const { userId: targetUserId } = useParams();
     const navigate = useNavigate();
-    const [messages, setMessages] = useState([]);
+
     const [newMessage, setNewMessage] = useState("");
     const [currentUser] = useState(() => {
         const userData = localStorage.getItem('userData');
@@ -31,8 +32,36 @@ const ChatPage = () => {
             return null;
         }
     });
-    const [targetUser, setTargetUser] = useState(null);
-    const [contactList, setContactList] = useState([]);
+
+    const [cache] = useState(() => chatCache(currentUser?._id || currentUser?.id, localStorage.getItem('token')));
+    const [messages, setMessages] = useState(() => {
+        const saved = cache.threads.get(targetUserId);
+        return saved && Date.now() - saved.time < 60000 ? saved.messages : [];
+    });
+    const [contactList, setContactList] = useState(() => Date.now() - cache.updated < 60000 ? cache.contacts : []);
+    const [profile, setProfile] = useState(null);
+    const targetUser = contactList.find(c => c._id === targetUserId) || profile;
+    const [contactsState, setContactsState] = useState('loading');
+    const [historyState, setHistoryState] = useState('loading');
+    const [cursor, setCursor] = useState(null);
+    const latestMessages = useRef(messages);
+    React.useLayoutEffect(() => { latestMessages.current = messages; }, [messages]);
+    const listRef = useRef(null);
+    const anchor = useRef(null);
+    const requests = useRef({});
+    const firstPaint = useRef(true);
+    const olderTimer = useRef();
+    useEffect(() => () => {
+        clearTimeout(olderTimer.current);
+        Object.values(requests.current).forEach(r => r.abort());
+    }, []);
+    useEffect(() => {
+        if (contactsState === 'ready') cache.contacts = contactList;
+    }, [cache, contactList, contactsState]);
+    useEffect(() => {
+        if (targetUserId && messages.length) rememberThread(cache, targetUserId, messages);
+    }, [cache, targetUserId, messages]);
+
     const [isTyping, setIsTyping] = useState(false);
     const [onlineUsers, setOnlineUsers] = useState(new Set()); // ✅ Track Online Users
     const [isConnected, setIsConnected] = useState(socket.connected);
@@ -44,7 +73,8 @@ const ChatPage = () => {
     const audioChunksRef = useRef([]);
 
     const scrollRef = useRef();
-    const notificationSound = useRef(new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3')); // Beep Sound
+    const notificationSound = useRef(null);
+    if (!notificationSound.current) notificationSound.current = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3'); // Beep Sound
     const typingTimeoutRef = useRef(null);
     const targetRef = useRef(targetUserId);        // latest open conversation (for reconnect resync)
     const hasConnectedRef = useRef(false);          // distinguishes first connect from reconnect
@@ -56,33 +86,64 @@ const ChatPage = () => {
     };
 
     const fetchContacts = async () => {
+        requests.current.contacts?.abort();
+        const controller = new AbortController();
+        requests.current.contacts = controller;
+        setContactsState('loading');
         try {
-            const token = localStorage.getItem('token');
-            const res = await fetch(`${API_BASE_URL}/contacts`, {
-                headers: { Authorization: `Bearer ${token}` }
+            const res = await fetch(API_BASE_URL + '/contacts', {
+                headers: { Authorization: 'Bearer ' + cache.token }, signal: controller.signal
             });
             const data = await res.json();
-            if (data.success) setContactList(data.contacts);
-        } catch (error) {
-            console.error("Error fetching contacts:", error);
+            if (controller.signal.aborted) return;
+            if (!res.ok || !data.success) throw Error();
+            cache.updated = Date.now();
+            setContactList(data.contacts.map(c => c._id === targetUserId ? { ...c, unreadCount: 0 } : c));
+            setContactsState('ready');
+        } catch {
+            if (!controller.signal.aborted) setContactsState('error');
         }
     };
 
-    // Fetch full message history for a conversation, normalise status, and mark read.
-    const fetchMessages = (uid) => {
-        if (!uid || uid === 'undefined' || !currentUser) return;
-        const token = localStorage.getItem('token');
-        fetch(`${API_BASE_URL}/messages/${uid}`, { headers: { Authorization: `Bearer ${token}` } })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    setMessages(data.messages.map(m => ({ ...m, status: statusFromMsg(m) })));
-                    window.dispatchEvent(new Event('messageNotificationSync'));
-                    // Tell the other party we've read their messages (live read ticks)
-                    socket.emit("mark_read", { senderId: uid, readerId: currentUser._id || currentUser.id });
-                }
-            })
-            .catch(() => {});
+    const fetchMessages = async (uid, before) => {
+        if (!uid || !currentUser || (before && requests.current.history)) return;
+        requests.current.history?.abort();
+        const controller = new AbortController();
+        requests.current.history = controller;
+        setHistoryState(before ? 'older' : 'loading');
+        try {
+            const params = new URLSearchParams({limit:'30'});
+            if (before) params.set('before', before);
+            const res = await fetch(API_BASE_URL + '/messages/' + uid + '?' + params, {
+                headers: { Authorization: 'Bearer ' + cache.token }, signal: controller.signal
+            });
+            const data = await res.json();
+            if (controller.signal.aborted || uid !== targetRef.current) return;
+            if (!res.ok || !data.success) throw Error();
+            const rows = data.messages.map(m => ({...m, status: statusFromMsg(m)}));
+            const el = listRef.current;
+            if (before && el) anchor.current = el.scrollHeight - el.scrollTop;
+            // After a long disconnect, start a fresh contiguous window.
+            const ids = new Set(rows.map(m => m._id));
+            const gap = !before && data.nextCursor && !latestMessages.current.some(m => ids.has(m._id));
+            setMessages(prev => {
+                const kept = gap ? prev.filter(m =>
+                    (m.tempId && ['sending', 'failed'].includes(m.status)) ||
+                    Date.parse(m.timestamp) > Date.parse(rows.at(-1).timestamp)
+                ) : prev;
+                return mergeMessages(kept, rows);
+            });
+            setCursor(prev => before || gap || prev === null ? data.nextCursor || '' : prev);
+            setHistoryState('ready');
+            if (!before) {
+                window.dispatchEvent(new Event('messageNotificationSync'));
+                socket.emit('mark_read', {senderId: uid, readerId: cache.userId});
+            }
+        } catch {
+            if (!controller.signal.aborted) setHistoryState(before ? 'olderError' : 'error');
+        } finally {
+            if (requests.current.history === controller) delete requests.current.history;
+        }
     };
 
     useEffect(() => {
@@ -134,9 +195,8 @@ const ChatPage = () => {
             });
         });
 
-        setTimeout(() => {
-            fetchContacts();
-        }, 0);
+        if (!cache.contacts || Date.now() - cache.updated > 10000) fetchContacts();
+        else { setContactList(prev => prev.map(c => c._id === targetUserId ? { ...c, unreadCount: 0 } : c)); setContactsState('ready'); }
 
         return () => {
             socket.off("connect", handleConnect);
@@ -152,19 +212,18 @@ const ChatPage = () => {
     useEffect(() => {
         if (!targetUserId || targetUserId === 'undefined' || !currentUser) return;
 
-        // A. Fetch Target User Details
-        fetch(`${API_BASE_URL}/mentors/${targetUserId}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    setTargetUser(data.mentor || data.user);
-                }
-            });
-
-        // B. Fetch Message History (normalised + marks read)
         fetchMessages(targetUserId);
-
     }, [targetUserId, currentUser]);
+
+    useEffect(() => {
+        if (!targetUserId || targetUser || contactsState === 'loading') return;
+        const controller = new AbortController();
+        fetch(API_BASE_URL + '/mentors/' + targetUserId, {signal: controller.signal})
+            .then(res => res.json())
+            .then(data => { if (data.success) setProfile(data.mentor || data.user); })
+            .catch(() => {});
+        return () => controller.abort();
+    }, [targetUserId, targetUser, contactsState]);
 
     // 3. Socket Listeners
     useEffect(() => {
@@ -187,7 +246,6 @@ const ChatPage = () => {
                     if (msg._id && prev.some(m => m._id === msg._id)) return prev;
                     return [...prev, { ...msg, status: statusFromMsg(msg) }];
                 });
-                scrollToBottom();
                 if (!isMe) {
                     // I'm viewing this thread → confirm delivered + read in real time
                     socket.emit("message_delivered", { messageId: msg._id, senderId: msg.sender });
@@ -387,8 +445,16 @@ const ChatPage = () => {
 
 
 
-    useEffect(() => {
-        scrollToBottom();
+    React.useLayoutEffect(() => {
+        const el = listRef.current;
+        if (!el || !messages.length) return;
+        if (anchor.current !== null) {
+            el.scrollTop = el.scrollHeight - anchor.current;
+            anchor.current = null;
+        } else if (firstPaint.current || el.scrollHeight - el.clientHeight - el.scrollTop < 160) {
+            el.scrollTop = el.scrollHeight;
+        }
+        firstPaint.current = false;
     }, [messages]);
 
     const formatTime = (dateString) => {
@@ -458,7 +524,7 @@ const ChatPage = () => {
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex justify-between items-baseline mb-0.5">
-                                        <h3 className={`font-bold text-sm truncate ${isSelected ? 'text-teal-650 dark:text-teal-450' : 'text-slate-800 dark:text-slate-255'}`}>{contact.username}</h3>
+                                        <h3 className={`font-bold text-sm truncate ${isSelected ? 'text-teal-650 dark:text-teal-300' : 'text-slate-800 dark:text-neutral-100'}`}>{contact.username}</h3>
                                         {contact.lastMessageTime && (
                                             <span className="text-[10px] text-slate-400 dark:text-slate-500 flex-shrink-0 font-medium">
                                                 {formatTime(contact.lastMessageTime)}
@@ -466,7 +532,7 @@ const ChatPage = () => {
                                         )}
                                     </div>
                                     <div className="flex justify-between items-center">
-                                        <p className={`text-xs truncate w-3/4 ${isSelected ? 'text-slate-600 dark:text-slate-350 font-medium' : 'text-slate-500 dark:text-slate-400'}`}>
+                                        <p className={`text-xs truncate w-3/4 ${isSelected ? 'text-slate-600 dark:text-neutral-300 font-medium' : 'text-slate-500 dark:text-slate-400'}`}>
                                             {contact.lastMessage || (contact.college ? contact.college : "Tap to chat")}
                                         </p>
                                         {contact.unreadCount > 0 && (
@@ -480,12 +546,14 @@ const ChatPage = () => {
                         );
                     })}
 
-                    {contactList.length === 0 && (
+                    {!contactList.length && contactsState === 'loading' && <div role="status" aria-label="Loading contacts" className="p-4 space-y-4">{[1,2,3,4].map(i => <div key={i} className="h-14 animate-pulse bg-neutral-800 rounded-xl"/>)}</div>}
+                    {contactsState === 'error' && <button className="p-4 text-teal-300" onClick={fetchContacts}>Retry loading contacts</button>}
+                    {contactList.length === 0 && contactsState === 'ready' && (
                         <div className="p-8 text-center">
                             <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#181818] flex items-center justify-center mx-auto mb-4 text-teal-500">
                                 <MessageSquare size={24} />
                             </div>
-                            <p className="font-bold text-slate-600 dark:text-slate-350 text-sm mb-1">No conversations yet</p>
+                            <p className="font-bold text-slate-600 dark:text-neutral-300 text-sm mb-1">No conversations yet</p>
                             <p className="text-xs text-slate-400 dark:text-slate-500 mb-5 leading-relaxed">Message a mentor and your chats will appear here.</p>
                             <button onClick={() => navigate('/mentors')} className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-md">Find a mentor</button>
                         </div>
@@ -543,14 +611,23 @@ const ChatPage = () => {
                     </div>
 
                     {/* Messages */}
-                    <div className="flex-1 overflow-y-auto p-5 space-y-4 z-10 custom-scrollbar">
-                        {messages.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-full text-slate-450 dark:text-slate-500 opacity-90">
+                    <div ref={listRef} style={{overflowAnchor:'none'}} onScroll={e => {
+                        clearTimeout(olderTimer.current);
+                        if (e.currentTarget.scrollTop < 50 && cursor && historyState === 'ready') {
+                            olderTimer.current = setTimeout(() => fetchMessages(targetUserId, cursor), 120);
+                        }
+                    }} className="flex-1 overflow-y-auto p-5 space-y-4 z-10 custom-scrollbar">
+                        {cursor && <button className="block mx-auto text-sm text-teal-300" disabled={historyState === 'older'} onClick={() => { clearTimeout(olderTimer.current); fetchMessages(targetUserId, cursor); }}>
+                            {historyState === 'older' ? 'Loading…' : historyState === 'olderError' ? 'Retry older messages' : 'Load older messages'}
+                        </button>}
+                        {historyState === 'error' && <button className="text-teal-300" onClick={() => fetchMessages(targetUserId)}>Retry loading messages</button>}
+                        {!messages.length && historyState === 'loading' ? <div role="status" aria-label="Loading messages" className="space-y-4 animate-pulse">{[1,2,3].map(i => <div key={i} className="w-2/5 even:ml-auto bg-neutral-800 rounded-xl h-12"/>)}</div> : !messages.length && historyState === 'ready' ? (
+                            <div className="flex flex-col items-center justify-center h-full text-neutral-400 dark:text-slate-500 opacity-90">
                                 <div className="bg-white dark:bg-[#080808] p-5 rounded-3xl mb-4 border border-slate-150 dark:border-slate-800 shadow-md">
                                     <MessageSquare size={36} className="text-teal-500" />
                                 </div>
-                                <p className="text-sm font-bold text-slate-700 dark:text-slate-350">No messages yet</p>
-                                <p className="text-xs text-slate-450 mt-1">Start this discussion by typing a message below! 👋</p>
+                                <p className="text-sm font-bold text-slate-700 dark:text-neutral-300">No messages yet</p>
+                                <p className="text-xs text-neutral-400 mt-1">Start this discussion by typing a message below! 👋</p>
                             </div>
                         ) : (
                             messages.map((msg, index) => {
@@ -581,14 +658,14 @@ const ChatPage = () => {
 
                                                 {msg.messageType === 'audio' ? (
                                                     <div className="flex items-center gap-2 min-w-[220px] py-1 bg-black/5 dark:bg-black/20 p-2.5 rounded-2xl">
-                                                        <audio controls src={msg.audioUrl} className="w-full h-8" />
+                                                        <audio controls preload="none" src={msg.audioUrl} className="w-full h-8" />
                                                     </div>
                                                 ) : (
                                                     <p className="whitespace-pre-wrap">{msg.content}</p>
                                                 )}
 
                                                 <div className="flex items-center justify-end gap-1 mt-1.5 select-none">
-                                                    <span className={`text-[9px] font-semibold ${failed ? 'text-red-500' : isMe ? 'text-teal-100' : 'text-slate-450 dark:text-slate-550'}`}>
+                                                    <span className={`text-[9px] font-semibold ${failed ? 'text-red-500' : isMe ? 'text-teal-100' : 'text-neutral-400 dark:text-slate-550'}`}>
                                                         {failed ? 'Failed' : formatTime(msg.timestamp)}
                                                     </span>
                                                     {isMe && !failed && (
@@ -660,7 +737,7 @@ const ChatPage = () => {
                         <MessageSquare size={60} className="opacity-30 text-teal-650 dark:text-teal-400" />
                     </div>
                     <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200">Inbox Conversations</h2>
-                    <p className="mt-2 text-slate-550 dark:text-slate-450 font-medium text-sm">Select a contact from the sidebar to open the chat window.</p>
+                    <p className="mt-2 text-slate-550 dark:text-neutral-400 font-medium text-sm">Select a contact from the sidebar to open the chat window.</p>
                     {!isConnected && (
                         <div className="mt-5 flex items-center gap-2 px-4 py-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-xl text-xs font-semibold animate-pulse">
                             <span className="w-2 h-2 bg-amber-500 rounded-full animate-ping"></span>
