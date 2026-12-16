@@ -25,8 +25,8 @@ const Logo = () => {
       {/* Logo is navy-on-light artwork; render it legibly in dark mode
           while preserving brand blue/cyan colors using invert + hue-rotate filter. */}
       <img
-        src={logo}
-        alt="NaviGreat"
+        src={import.meta.env.PROD ? '/startup-logo.webp' : logo}
+        width="256" height="256" alt="NaviGreat"
         className="h-14 w-auto object-contain pointer-events-none transition-all duration-300 group-hover:scale-[1.03] dark:dark-logo-filter"
       />
     </Link>

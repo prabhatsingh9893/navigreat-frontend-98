@@ -11,28 +11,44 @@ const BRANCH_FILTERS = ['All', 'CSE', 'ECE', 'Mechanical', 'Civil', 'Chemical', 
 function MentorsPage() {
   const [mentors, setMentors] = useState(() => cachedMentors() ?? []);
   const [params, setParams] = useSearchParams();
-  const searchTerm = params.get('q') || '';
-  const setSearchTerm = value => {
-    const next = new URLSearchParams(params);
-    if (value) next.set('q', value);
-    else next.delete('q');
-    setParams(next, { replace: true, preventScrollReset: true });
-  };
+  const query = params.get('q') || '';
+  // Router updates may be deferred. Keep keystrokes synchronous and coalesce URL writes.
+  const [draft, setSearchTerm] = useState(query);
+  const searchTerm = React.useDeferredValue(draft);
+  const lastWrite = React.useRef(null);
+  useEffect(() => {
+    if (lastWrite.current !== query) setSearchTerm(query);
+    lastWrite.current = null;
+  }, [query]);
+  useEffect(() => {
+    if (draft === query) return;
+    const timer = setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (draft) next.set('q', draft);
+      else next.delete('q');
+      lastWrite.current = draft;
+      setParams(next, { replace: true, preventScrollReset: true });
+    }, 160);
+    return () => clearTimeout(timer);
+  }, [draft, query, params, setParams]);
   const [activeFilter, setActiveFilter] = useState('All');
   const [loading, setLoading] = useState(() => !cachedMentors());
   const [error, setError] = useState(false);
-  const signedIn = Boolean(localStorage.getItem("token"));
+  const signedIn = typeof window !== 'undefined' && Boolean(localStorage.getItem("token"));
   const navigate = useNavigate();
 
   const loadMentors = useCallback(async () => {
     setLoading(!cachedMentors());
     setError(false);
     try {
-      setMentors(await getMentors());
+      const list = await getMentors();
+      React.startTransition(() => {
+        setMentors(list);
+        setLoading(false);
+      });
     } catch {
       setError(true);
       setMentors([]);
-    } finally {
       setLoading(false);
     }
   }, []);
@@ -48,15 +64,6 @@ function MentorsPage() {
       (mentor.branch || '').toLowerCase().includes(activeFilter.toLowerCase());
     return matchesSearch && matchesFilter;
   });
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.08 } }
-  };
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { type: 'spring', damping: 25, stiffness: 400 } }
-  };
 
   return (
     <div className="min-h-screen w-full bg-slate-50 dark:bg-[#080808] overflow-x-hidden">
@@ -104,7 +111,7 @@ function MentorsPage() {
                 type="text"
                 placeholder="Search by name, college, or branch..."
                 className="w-full pl-3 pr-4 py-3 bg-transparent border-none outline-none text-white text-base placeholder:text-white/50 font-medium"
-                value={searchTerm}
+                value={draft}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               {searchTerm && (
@@ -173,19 +180,15 @@ function MentorsPage() {
 
         {/* ===== LOADING / DATA / EMPTY ===== */}
         {!error && (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
             {loading ? (
               [1, 2, 3, 4, 5, 6].map((n) => <MentorCardSkeleton key={n} />)
             ) : filteredMentors.length > 0 ? (
-              filteredMentors.map((mentor) => (
-                <motion.div
+              filteredMentors.map((mentor, index) => (
+                <div
                   key={mentor._id}
-                  variants={itemVariants}
+                  style={{ '--stagger': Math.min(index, 5) * 80 + 'ms' }}
                   className="mentor-card-premium group shadow-sm hover:shadow-2xl hover:shadow-teal-100/50 dark:hover:shadow-black/40"
                 >
                   {/* Image */}
@@ -201,7 +204,8 @@ function MentorsPage() {
                       size="w-full h-full"
                       fontSize="text-6xl"
                       className="rounded-none group-hover:scale-110 transition-transform duration-700 object-cover"
-                      loading="lazy"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
                     />
                     {/* Name overlay */}
                     <div className="absolute bottom-5 left-5 z-20 text-white">
@@ -243,7 +247,7 @@ function MentorsPage() {
                       {signedIn ? 'View Profile' : 'Sign in to view profile'} <ChevronRight size={16} />
                     </button>
                   </div>
-                </motion.div>
+                </div>
               ))
             ) : (searchTerm || activeFilter !== 'All') ? (
               /* No results for the current search/filter */
@@ -280,7 +284,7 @@ function MentorsPage() {
                 </Link>
               </div>
             )}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

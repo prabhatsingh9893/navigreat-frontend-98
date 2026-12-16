@@ -1,3 +1,4 @@
+import './mentor-performance.css';
 import { updateHead } from './seo.js';
 import React, { Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
@@ -10,12 +11,12 @@ import Footer from './components/Footer.jsx';
 import Loader from './components/Loader';
 import ScrollToTop from './components/ScrollToTop';
 // ✅ LAZY LOAD ALL PAGES TO REDUCE BUNDLE SIZE
-const HomePage = React.lazy(() => import('./pages/HomePage.jsx'));
+const LazyHome = React.lazy(() => import('./pages/HomePage.jsx'));
 const AboutPage = React.lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage.jsx'));
 const LoginPage = React.lazy(() => import('./pages/LoginPage.jsx'));
 const SignupPage = React.lazy(() => import('./pages/SignupPage.jsx'));
-const MentorsPage = React.lazy(() => import('./pages/MentorsPage.jsx'));
+const LazyMentors = React.lazy(() => import('./pages/MentorsPage.jsx'));
 const MentorSignupPage = React.lazy(() => import('./pages/MentorSignupPage.jsx'));
 const DashboardPage = React.lazy(() => import('./pages/DashboardPage.jsx'));
 const MentorProfile = React.lazy(() => import('./pages/MentorProfile.jsx'));
@@ -42,7 +43,7 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-function App() {
+function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
   const location = useLocation();
 
   React.useLayoutEffect(() => updateHead(location.pathname), [location.pathname]);
@@ -102,9 +103,9 @@ function App() {
       <ScrollToTop />
 
 
-      {!isAuthRoute && <Header />}
+      {!isAuthRoute && <Suspense fallback={null}><Header /></Suspense>}
       <main className="flex-grow">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <Suspense fallback={<div className="h-screen flex items-center justify-center"><Loader text="Loading..." /></div>}>
             <Routes location={location} key={location.pathname}>
               {/* Public Routes */}
@@ -148,7 +149,7 @@ function App() {
           </Suspense>
         </AnimatePresence>
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && <Suspense fallback={null}><Footer /></Suspense>}
     </div >
   );
 }

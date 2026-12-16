@@ -35,7 +35,7 @@ const pageVariants = {
 const PageTransition = ({ children, className = "" }) => {
     return (
         <motion.div
-            initial="initial"
+            initial={import.meta.env.SSR ? false : "initial"}
             animate="animate"
             exit="exit"
             variants={pageVariants}

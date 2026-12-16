@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FadeIn } from './Animations';
 
 const faqs = [
   {
@@ -33,11 +32,29 @@ const faqs = [
 const FAQSection = () => {
   const [activeIndex, setActiveIndex] = useState(null);
 
+  const section = React.useRef(null);
+  useEffect(() => {
+    if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        observer.unobserve(el);
+        el.animate?.([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 700, delay: Number(el.dataset.reveal), fill: 'backwards',
+          easing: 'cubic-bezier(.21,.47,.32,.98)'
+        });
+      }
+    }, { rootMargin: '-50px' });
+    section.current.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="py-24 bg-white dark:bg-slate-900/30">
+    <section ref={section} className="py-24 bg-white dark:bg-slate-900/30">
       <div className="max-w-3xl mx-auto px-6">
 
-        <FadeIn>
+        <div data-reveal="0">
           <div className="text-center mb-16">
             <span className="inline-block px-4 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-sm font-bold tracking-wide mb-4 border border-indigo-200 dark:border-indigo-800">
               Got Questions?
@@ -47,11 +64,11 @@ const FAQSection = () => {
             </h2>
             <p className="text-slate-500 dark:text-slate-400 text-lg">Everything you need to know about NaviGreat.</p>
           </div>
-        </FadeIn>
+        </div>
 
         <div className="space-y-4">
           {faqs.map((faq, index) => (
-            <FadeIn key={index} delay={index * 0.06}>
+            <div key={index} data-reveal={index * 60}>
               <div
                 className={`rounded-2xl border transition-all duration-300 overflow-hidden ${activeIndex === index
                     ? 'border-indigo-200 dark:border-indigo-700 shadow-lg shadow-indigo-100/50 dark:shadow-indigo-900/20'
@@ -66,16 +83,14 @@ const FAQSection = () => {
                     }`}
                 >
                   <span>{faq.question}</span>
-                  <motion.div
-                    animate={{ rotate: activeIndex === index ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
+                  <div style={{ transform: activeIndex === index ? "rotate(180deg)" : "none", transition: "transform .2s" }}
                     className={`flex-shrink-0 ml-4 p-1 rounded-lg ${activeIndex === index
                         ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400'
                         : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                       }`}
                   >
                     <ChevronDown size={18} />
-                  </motion.div>
+                  </div>
                 </button>
 
                 <AnimatePresence>
@@ -93,7 +108,7 @@ const FAQSection = () => {
                   )}
                 </AnimatePresence>
               </div>
-            </FadeIn>
+            </div>
           ))}
         </div>
       </div>

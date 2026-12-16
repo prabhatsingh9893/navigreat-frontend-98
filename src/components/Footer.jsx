@@ -70,8 +70,8 @@ const Footer = () => {
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center group select-none mb-4 w-fit">
               <img
-                src={logo}
-                alt="NaviGreat"
+                src={import.meta.env.PROD ? '/startup-logo.webp' : logo}
+                width="256" height="256" alt="NaviGreat"
                 className="h-12 w-auto object-contain pointer-events-none transition-all duration-300 dark:dark-logo-filter"
               />
             </Link>

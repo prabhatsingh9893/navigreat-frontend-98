@@ -7,7 +7,8 @@ import Avatar from '../components/Avatar';
 import PageTransition from '../components/PageTransition';
 import { questions } from '../seo.js';
 
-const CampusScene = React.lazy(() => import('../components/CampusScene.jsx'));
+import CampusScene from '../components/CampusScene.jsx';
+
 const steps = [
   ['Choose a mentor', 'Compare colleges, branches and fees.'],
   ['Pick a time', 'Book a slot that fits your schedule.'],
@@ -49,7 +50,7 @@ function HomePage() {
         observer.disconnect();
         load();
       }
-    }, { rootMargin: '1000px' });
+    }, { rootMargin: '300px' });
     observer.observe(directory.current);
     return () => { observer.disconnect(); controller.abort(); };
   }, []);
@@ -77,7 +78,7 @@ function HomePage() {
             </div>
             </div>
             <div className="relative w-full max-w-[560px] mx-auto aspect-square" style={{background:'radial-gradient(ellipse,#104c42 0%,#05221f 42%,transparent 71%)'}}>
-              <React.Suspense fallback={null}><CampusScene /></React.Suspense>
+              <CampusScene />
             </div>
           </div>
         </section>
@@ -142,7 +143,7 @@ function HomePage() {
             </div>
           </div>
         </section>
-        <FAQSection />
+        <React.Suspense fallback={null}><FAQSection /></React.Suspense>
         <div className={wrap + ' pb-16'}>
           <div className="flex items-center justify-between flex-wrap gap-5 rounded-3xl p-8 bg-teal-50 dark:bg-[#161616]">
             <div><h2 className="text-2xl font-bold">Already in college?</h2><p className="mt-2">Help a junior make the choices you once faced.</p></div>

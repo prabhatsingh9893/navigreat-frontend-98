@@ -2,27 +2,29 @@
 <html lang="en" class="dark" style="color-scheme:dark;background:#080808;color:#fafafa">
 
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KE3372T9ZM"></script>
+  <meta charset="UTF-8" />
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag(){ dataLayer.push(arguments); }
     gtag('js', new Date());
-
     gtag('config', 'G-KE3372T9ZM');
+    // Preserve the event queue while critical resources are still loading.
+    window.addEventListener('load', () => {
+      const loadAnalytics = () => {
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.fetchPriority = 'low';
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-KE3372T9ZM';
+        document.head.appendChild(tag);
+      };
+      if (window.requestIdleCallback) requestIdleCallback(loadAnalytics, {timeout: 1500});
+      else loadAnalytics();
+    }, { once: true });
   </script>
-
-  <meta charset="UTF-8" />
 
   <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2563eb" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=Plus+Jakarta+Sans:wght@400..800&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
-
 
   <!-- Zoom SDK Dependencies will be loaded dynamically -->
 </head>

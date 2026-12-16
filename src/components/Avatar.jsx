@@ -31,6 +31,7 @@ const Avatar = ({ src, name, size = "w-10 h-10", fontSize = "text-lg", className
 
     return (
         <img
+            decoding="async"
             src={src}
             alt={name}
             onError={() => setError(true)}

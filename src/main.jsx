@@ -21,14 +21,25 @@ window.addEventListener('hashchange', upgradeHashRoute)
 // Initialize Client-side Security Controls
 initSecurity();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  //<React.StrictMode>
-  <BrowserRouter>
-      {/* reducedMotion="user" makes all framer-motion animations respect the
-          OS "reduce motion" setting (disables transforms, keeps opacity). */}
+// Keep the static first screen visible until its route can mount without a loader.
+async function mount() {
+  const initial = {};
+  if (location.pathname === '/') initial.HomePage = (await import('./pages/HomePage.jsx')).default;
+  if (location.pathname === '/mentors') {
+    initial.MentorsPage = (await import('./pages/MentorsPage.jsx')).default;
+  }
+  const root = document.getElementById('root');
+  const app = (
+    <BrowserRouter>
       <MotionConfig reducedMotion="user">
-        <App />
+        <App {...initial} />
       </MotionConfig>
-  </BrowserRouter>
-  //</React.StrictMode>,
-)
+    </BrowserRouter>
+  );
+  if (root.dataset.route === location.pathname && !location.search) {
+    ReactDOM.hydrateRoot(root, app);
+  } else {
+    ReactDOM.createRoot(root).render(app);
+  }
+}
+mount();
