@@ -3,8 +3,6 @@ import React, { Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast'; // 👉 1. IMPORT ADDED
 import { AnimatePresence } from 'framer-motion';
-import { getToken } from 'firebase/messaging';
-import { messaging } from './firebaseConfig';
 import { API_BASE_URL } from './config';
 
 import Header from './components/Header.jsx';
@@ -62,8 +60,13 @@ function App() {
     if (token) {
       const setupNotifications = async () => {
         try {
+          if (!('Notification' in window)) return;
           const permission = await Notification.requestPermission();
           if (permission === 'granted') {
+            const [{ getToken }, { messaging }] = await Promise.all([
+              import('firebase/messaging'),
+              import('./firebaseConfig'),
+            ]);
             const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY || undefined;
             const fcmToken = await getToken(messaging, { vapidKey });
 

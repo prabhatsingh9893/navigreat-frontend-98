@@ -8,8 +8,6 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import Avatar from '../components/Avatar';
 import logo from '../assets/startup-logo.png';
-import { signOut } from 'firebase/auth';
-import { auth } from '../firebaseConfig';
 import { API_BASE_URL } from '../config';
 
 /* ─── Nav Links ─── */
@@ -60,6 +58,7 @@ const Header = () => {
   const dropRef   = useRef(null);
 
   const fetchUnreadCount = async () => {
+    if (document.hidden) return;
     const token = localStorage.getItem('token');
     if (!token) {
       setUnreadCount(0);
@@ -82,6 +81,7 @@ const Header = () => {
   useEffect(() => {
     fetchUnreadCount();
 
+    document.addEventListener('visibilitychange', fetchUnreadCount);
     const interval = setInterval(fetchUnreadCount, 15000);
 
     window.addEventListener('messageNotificationSync', fetchUnreadCount);
@@ -89,10 +89,11 @@ const Header = () => {
 
     return () => {
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', fetchUnreadCount);
       window.removeEventListener('messageNotificationSync', fetchUnreadCount);
       window.removeEventListener('userUpdated', fetchUnreadCount);
     };
-  }, [location, user]);
+  }, [location.pathname]);
 
   /* update page title with unread count */
   useEffect(() => {
@@ -116,7 +117,7 @@ const Header = () => {
     sync();
     window.addEventListener('userUpdated', sync);
     return () => window.removeEventListener('userUpdated', sync);
-  }, [location]);
+  }, [location.pathname]);
 
   /* close dropdown on outside click */
   useEffect(() => {
@@ -142,7 +143,13 @@ const Header = () => {
   }, [location]);
 
   const handleLogout = async () => {
-    try { await signOut(auth); } catch { /* ignore */ }
+    try {
+      const [{ signOut }, { auth }] = await Promise.all([
+        import('firebase/auth'),
+        import('../firebaseConfig'),
+      ]);
+      await signOut(auth);
+    } catch { /* ignore */ }
     localStorage.removeItem('userData');
     localStorage.removeItem('token');
     setUser(null);

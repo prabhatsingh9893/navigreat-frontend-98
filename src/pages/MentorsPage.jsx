@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, MapPin, BookOpen, Frown, Sparkles, Filter, ChevronRight, X, Wallet, AlertTriangle, RotateCw, Users } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { API_BASE_URL } from '../config';
+import { getMentors, cachedMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
 import { motion } from 'framer-motion';
 import { MentorCardSkeleton } from '../components/SkeletonLoader';
@@ -9,7 +9,7 @@ import { MentorCardSkeleton } from '../components/SkeletonLoader';
 const BRANCH_FILTERS = ['All', 'CSE', 'ECE', 'Mechanical', 'Civil', 'Chemical', 'Electrical'];
 
 function MentorsPage() {
-  const [mentors, setMentors] = useState([]);
+  const [mentors, setMentors] = useState(() => cachedMentors() ?? []);
   const [params, setParams] = useSearchParams();
   const searchTerm = params.get('q') || '';
   const setSearchTerm = value => {
@@ -19,20 +19,16 @@ function MentorsPage() {
     setParams(next, { replace: true, preventScrollReset: true });
   };
   const [activeFilter, setActiveFilter] = useState('All');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !cachedMentors());
   const [error, setError] = useState(false);
   const signedIn = Boolean(localStorage.getItem("token"));
   const navigate = useNavigate();
 
   const loadMentors = useCallback(async () => {
-    setLoading(true);
+    setLoading(!cachedMentors());
     setError(false);
     try {
-      const res = await fetch(`${API_BASE_URL}/mentors`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.success && Array.isArray(data.mentors)) setMentors(data.mentors);
-      else throw new Error('Unexpected response');
+      setMentors(await getMentors());
     } catch {
       setError(true);
       setMentors([]);

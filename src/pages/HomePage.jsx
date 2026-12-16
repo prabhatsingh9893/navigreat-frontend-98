@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Search, MessagesSquare, Briefcase, BookOpen } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import FAQSection from '../components/FAQSection';
-import { API_BASE_URL } from '../config';
+import { getMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
 import PageTransition from '../components/PageTransition';
 import { questions } from '../seo.js';
@@ -33,11 +33,10 @@ function HomePage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const load = () => fetch(`${API_BASE_URL}/mentors`, { signal: controller.signal })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && Array.isArray(data.mentors)) setMentors(data.mentors.slice(0, 3));
-        else setMentors([]);
+    const load = () => getMentors()
+      .then(list => {
+        if (controller.signal.aborted) return;
+        setMentors(list.slice(0, 3));
         setLoading(false);
       })
       .catch(() => { if (!controller.signal.aborted) setLoading(false); });

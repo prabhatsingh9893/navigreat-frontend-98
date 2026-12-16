@@ -29,7 +29,8 @@ export default defineConfig(() => ({
             if (id.includes('lucide-react')) {
               return 'vendor-lucide-react';
             }
-            return 'vendor';
+            // Let Rollup keep route-specific dependencies out of the entry bundle.
+            return undefined;
           }
         }
       }
