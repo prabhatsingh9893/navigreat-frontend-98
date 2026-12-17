@@ -1,0 +1,49 @@
+.navi-widget {
+  --mint:#79f1cf;
+  position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:clamp(12px,2vw,28px);
+  z-index:39;color:#f6fffc;font:500 14px/1.55 Inter,system-ui,sans-serif;letter-spacing:normal;
+}
+.navi-widget button,.navi-widget a,.navi-widget small,.nv-head,.nv-icon,.nv-bottom form,.nv-bottom label {
+  display:flex;align-items:center;gap:9px;
+}
+.navi-widget button,.navi-widget a {cursor:pointer;transition:background .15s,color .15s}
+.navi-widget button:disabled {opacity:.45;cursor:default}
+.navi-widget :focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+.navi-widget .nv-launch {
+  border-radius:40px;padding:14px 19px;color:#071611;background:var(--mint);font-weight:750;
+  box-shadow:0 6px 32px #0008,0 0 0 4px #7dffda18;
+}
+.navi-widget [hidden] {display:none}
+.nv-panel {
+  display:flex;flex-direction:column;width:min(390px,calc(100vw - 24px));height:min(605px,calc(100dvh - 108px));
+  border:1px solid #33423e;border-radius:24px;background:#0c1011;box-shadow:0 24px 90px #000c;
+  overflow:hidden;text-align:left;
+}
+.nv-head {padding:15px 18px;gap:12px;border-bottom:1px solid #24302d;background:linear-gradient(115deg,#142b26,#101515)}
+.nv-icon {width:40px;height:40px;background:var(--mint);color:#093129;justify-content:center;border-radius:14px}
+.nv-head div {flex:1}
+.nv-head strong {font-size:17px}
+.navi-widget small {font-size:12px;color:var(--mint)}
+.nv-head button {color:#c2cfcc;padding:6px}
+.nv-scroll {padding:20px;overflow-y:auto;overscroll-behavior:contain;flex:1;overflow-wrap:anywhere;scrollbar-width:thin}
+.nv-scroll p {white-space:pre-wrap;margin-top:6px}
+.nv-welcome small {font-size:10px;letter-spacing:.16em;font-weight:750}
+.nv-welcome h2 {font-size:24px;font-weight:700;letter-spacing:-.04em;margin:5px 0}
+.nv-welcome p {color:#acbbb8}
+.nv-welcome div {margin-top:18px}
+.nv-welcome button,.nv-scroll a {
+  width:100%;background:#151d1d;border:1px solid #293635;border-radius:12px;padding:11px 13px;
+  margin-top:8px;text-align:left;color:#ecf4f1;
+}
+.nv-scroll svg {color:var(--mint);flex:none}
+.nv-welcome button svg:last-child,.nv-scroll a svg {margin-left:auto}
+.nv-welcome button:hover,.nv-scroll a:hover {background:#203631}
+.nv-scroll .nv-user {width:fit-content;max-width:88%;margin:16px 0 16px auto;background:#20463d;padding:10px 14px;border-radius:16px 16px 3px 16px}
+.nv-bottom {padding:12px 16px 16px;border-top:1px solid #25302e}
+.nv-bottom label {font-size:13px;cursor:pointer;accent-color:var(--mint)}
+.nv-bottom p,.nv-note {color:#a5b4b1;font-size:12px;margin:4px 0 10px}
+.nv-bottom form {background:#181e20;border:1px solid #394644;border-radius:16px;padding:7px 7px 7px 14px}
+.nv-bottom form:focus-within {border-color:var(--mint)}
+.nv-bottom form input {color:white;background:transparent;min-width:0;flex:1;border:none;font-size:16px;outline:none}
+.nv-bottom form button {border-radius:12px;padding:8px;background:var(--mint);color:#09211b}
+@media(max-width:480px){.navi-widget .nv-launch{padding:12px 15px}.nv-scroll{padding:16px}.nv-head{padding:12px 14px}}

@@ -12,6 +12,7 @@ import Footer from './components/Footer.jsx';
 import Loader from './components/Loader';
 import ScrollToTop from './components/ScrollToTop';
 // ✅ LAZY LOAD ALL PAGES TO REDUCE BUNDLE SIZE
+const NaviAI = React.lazy(() => import('./components/NaviAI.jsx'));
 const Campus = React.lazy(() => import('./pages/Campus.jsx'));
 const LazyHome = React.lazy(() => import('./pages/HomePage.jsx'));
 const AboutPage = React.lazy(() => import('./pages/AboutPage.jsx'));
@@ -48,6 +49,8 @@ const ProtectedRoute = ({ children }) => {
 function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
   const location = useLocation();
 
+  const [mounted, setMounted] = React.useState(false);
+  useEffect(() => setMounted(true), []);
   React.useLayoutEffect(() => updateHead(location.pathname), [location.pathname]);
 
   // Auth pages render as a full-screen branded shell — hide the marketing chrome.
@@ -154,6 +157,7 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
           </Suspense>
         </AnimatePresence>
       </main>
+      {mounted && !hideFooter && !/^\/(admin|session)/.test(location.pathname) && <Suspense fallback={null}><NaviAI /></Suspense>}
       {!hideFooter && <Suspense fallback={null}><Footer /></Suspense>}
     </div >
   );
