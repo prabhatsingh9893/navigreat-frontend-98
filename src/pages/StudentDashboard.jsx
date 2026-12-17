@@ -16,7 +16,7 @@ const StudentDashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [profile, setProfile] = useState({
     username: "", role: "", about: "", college: "", branch: "", image: "",
-    meetingId: "", passcode: "", sessionFee: 500,
+    meetingId: "", passcode: "",
     skills: ["Career Guidance"], badges: []
   });
   const [mentorsList, setMentorsList] = useState([]);
@@ -348,7 +348,7 @@ const StudentDashboard = () => {
                         ) : b.status === 'failed' ? (
                           <span className="bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider scale-95 border border-red-500/20 shadow-sm shadow-red-500/10">Failed</span>
                         ) : (
-                          <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider scale-95 border border-yellow-500/20 shadow-sm shadow-yellow-500/10">Pending Payment</span>
+                          <span className="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider scale-95 border border-yellow-500/20 shadow-sm shadow-yellow-500/10">Pending</span>
                         )}
                       </div>
                       <p className="text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[#181818] p-3 border border-slate-200 dark:border-slate-800/80 rounded-xl italic text-sm mt-3 leading-relaxed">&quot;{b.message}&quot;</p>

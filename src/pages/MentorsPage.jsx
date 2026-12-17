@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, MapPin, BookOpen, Frown, Sparkles, Filter, ChevronRight, X, Wallet, AlertTriangle, RotateCw, Users } from 'lucide-react';
+import { Search, MapPin, BookOpen, Frown, Sparkles, Filter, ChevronRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getMentors, cachedMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
@@ -224,20 +224,15 @@ function MentorsPage() {
                       <BookOpen size={16} />
                     </div>
 
-                    {/* Branch + fee */}
+                    {/* Branch */}
                     <div className="flex items-center justify-between gap-2 mb-4 pt-2">
                       <span className="inline-block bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-lg text-xs font-bold border border-teal-100 dark:border-teal-800">
                         {mentor.branch || 'General Engineering'}
                       </span>
-                      <span className="flex items-center gap-1 text-slate-700 dark:text-slate-200 text-sm font-bold">
-                        <Wallet size={14} className="text-amber-500" />
-                        ₹{mentor.sessionFee ?? 500}
-                        <span className="text-slate-400 dark:text-slate-500 font-medium text-xs">/session</span>
-                      </span>
                     </div>
 
                     <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 leading-relaxed mb-5">
-                      {signedIn ? (mentor.about || 'Ready to guide juniors to achieve their dreams. Let\'s connect and discuss your future path.') : 'Sign in to see the full profile and booking options.'}
+                      {signedIn ? (mentor.about || 'Ready to guide juniors to achieve their dreams. Let\'s connect and discuss your future path.') : 'Sign in to see the full profile and chat with a mentor.'}
                     </p>
 
                     <button

@@ -134,8 +134,8 @@ function MentorSignupPage() {
                 <Briefcase size={20} />
               </div>
               <div>
-                <h3 className="font-bold text-base">Earn for Mentorship</h3>
-                <p className="text-sm text-teal-200/70">Set your own session fees and get paid securely for your sessions.</p>
+                <h3 className="font-bold text-base">Guide students</h3>
+                <p className="text-sm text-teal-200/70">Share your experience and help students plan their next steps.</p>
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/10 flex gap-3 items-start">

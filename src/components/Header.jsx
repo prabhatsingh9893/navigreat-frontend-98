@@ -466,7 +466,7 @@ const Header = () => {
                       className="block w-full text-center py-2.5 px-4 text-sm font-semibold text-white rounded-xl transition-all hover:opacity-90 mt-2"
                       style={{ background: 'linear-gradient(135deg, #087c68, #086353)' }}
                     >
-                      Get started free
+                      Get started
                     </Link>
                   </>
                 )}

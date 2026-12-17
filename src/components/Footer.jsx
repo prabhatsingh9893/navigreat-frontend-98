@@ -9,7 +9,6 @@ const footerLinks = {
     { name: 'Find a Mentor', path: '/mentors' },
     { name: 'Become a Mentor', path: '/become-mentor' },
     { name: 'Student mentorship', path: '/' },
-    { name: 'Pricing', path: '/mentors' },
   ],
   company: [
     { name: 'About Us', path: '/about' },

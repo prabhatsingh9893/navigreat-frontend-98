@@ -8,8 +8,8 @@ const faqs = [
     answer: 'NaviGreat is a mentorship platform that connects students with verified seniors from IITs, NITs, and Top Universities. Get personalized career guidance, placement tips, and goal-specific roadmaps directly from those who\'ve done it.'
   },
   {
-    question: 'Is it free to book a session?',
-    answer: 'Registration is completely free. Mentors can set their own session fees for premium 1-on-1 guidance. Many basics are accessible for free through our messaging system.'
+    question: 'How do I choose a mentor?',
+    answer: 'Search by college or branch, then read each mentor’s profile to find someone with experience in the area you want to explore.'
   },
   {
     question: 'How can I become a Mentor?',
@@ -24,8 +24,8 @@ const faqs = [
     answer: 'If you see "User not found", you haven\'t registered yet — click Sign Up first. If you see "Invalid Password", use the Forgot Password option. For Google login issues, make sure popups are enabled for this site.'
   },
   {
-    question: 'How do I contact or book a mentor?',
-    answer: 'Visit the Mentors page, open any profile, and use the "Book Priority Session" button to pay and confirm a session. You can also send direct messages via our in-app chat.'
+    question: 'How do I contact a mentor?',
+    answer: 'Sign in, open a mentor’s profile and select "Chat with Mentor" to ask a question or discuss a session.'
   },
 ];
 

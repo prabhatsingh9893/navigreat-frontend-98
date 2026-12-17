@@ -108,12 +108,12 @@ function SignupPage() {
       eyebrow="Join the community"
       title="Start your journey"
       highlight="today."
-      subtitle="Create a free account and connect with mentors who've walked the exact path you're on."
+      subtitle="Create an account and connect with mentors who've walked the exact path you're on."
       proof={proof}
     >
       <div className="mb-8">
         <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">Create your account</h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-2">Free forever for students. Takes under 2 minutes.</p>
+        <p className="text-slate-500 dark:text-slate-400 mt-2">Choose your role to get started.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">

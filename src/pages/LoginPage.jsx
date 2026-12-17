@@ -299,7 +299,7 @@ function LoginPage() {
       </div>
 
       <p className="mt-8 text-center text-sm text-slate-600 dark:text-slate-400">
-        Don&apos;t have an account? <Link to="/signup" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Create one free</Link>
+        Don&apos;t have an account? <Link to="/signup" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Create one</Link>
       </p>
     </AuthLayout>
   );

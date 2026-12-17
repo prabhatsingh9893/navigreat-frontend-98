@@ -1,14 +1,14 @@
 export const origin = 'https://www.navigreat98.me'
 export const pages = {
-  '/': ['NaviGreat | 1:1 Mentorship with IIT & NIT Seniors', 'Find a senior on NaviGreat by college or branch. Compare session fees and get one-on-one help choosing a course, planning internships or preparing for interviews.', 'NaviGreat student mentorship'],
-  '/mentors': ['Find an IIT or NIT Mentor | NaviGreat', 'Search by college or engineering branch, compare session fees and sign in to view a mentor’s profile before booking a session.', 'Find a mentor'],
+  '/': ['NaviGreat | 1:1 Mentorship with IIT & NIT Seniors', 'Find a senior on NaviGreat by college or branch. Get one-on-one help choosing a course, planning internships or preparing for interviews.', 'NaviGreat student mentorship'],
+  '/mentors': ['Find an IIT or NIT Mentor | NaviGreat', 'Search by college or engineering branch and sign in to view a mentor’s profile and start a conversation.', 'Find a mentor'],
   '/about': ['About NaviGreat | Student Mentorship', 'Learn how NaviGreat connects aspiring engineers with college seniors who share first-hand advice on courses, campus life and career choices.', 'About NaviGreat'],
   '/contact': ['Contact NaviGreat | Student and Mentor Support', 'Contact the NaviGreat team for help with your account, mentoring sessions or becoming a mentor.', 'Contact support'],
   '/become-mentor': ['Become a Student Mentor | NaviGreat', 'Apply to mentor students on NaviGreat. Share your college experience and help juniors choose a branch, plan their studies and prepare for interviews.', 'Become a mentor'],
   '/privacy': ['Privacy Policy | NaviGreat', 'Read how NaviGreat collects, uses and protects information when students and mentors use the platform.', 'Privacy policy'],
   '/terms': ['Terms of Use | NaviGreat', 'Review the terms for using NaviGreat as a student or mentor, including your responsibilities when using the platform.', 'Terms of use']
 }
-export const intro = 'NaviGreat connects students with seniors from IITs, NITs and other colleges. Compare mentors by college, branch and session fee, then book a one-on-one conversation.'
+export const intro = 'NaviGreat connects students with seniors from IITs, NITs and other colleges. Compare mentors by college and branch, then start a one-on-one conversation.'
 export const questions = [
   ['Choosing a branch', 'What does a typical week in your branch look like?', 'Bring your shortlist of colleges. Ask about lab hours, electives and projects so you can compare what you would actually study.'],
   ['Finding an internship', 'Which project helped you get your first interview?', 'Share one project and the role you want. Ask your mentor which skill to practise next and how to show it on your résumé.'],

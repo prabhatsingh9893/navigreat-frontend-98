@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Video, Trash2, Plus, UploadCloud, Edit2, X, Save,
   GraduationCap, Camera, LogOut, Settings, Copy, Loader2,
-  Calendar, Star, BadgeCheck, Wallet, Bell, MessageSquare, ArrowUpRight, Users, ChevronRight
+  Calendar, Star, BadgeCheck, Bell, MessageSquare, ArrowUpRight, Users, ChevronRight
 } from "lucide-react";
 import toast from 'react-hot-toast';
 import Avatar from '../components/Avatar';
@@ -19,7 +19,7 @@ const MentorDashboard = () => {
   const [sessions, setSessions] = useState([]);
   const [profile, setProfile] = useState({
     username: "", role: "", about: "", college: "", branch: "", image: "",
-    meetingId: "", passcode: "", sessionFee: 500,
+    meetingId: "", passcode: "",
     skills: ["Career Guidance"], badges: []
   });
   const [lectures, setLectures] = useState([]);
@@ -358,10 +358,6 @@ const MentorDashboard = () => {
                 <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
                 <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
               </div>
-              <div className="mt-2">
-                <label className="text-xs font-bold text-gray-500 dark:text-slate-400 mb-1.5 block">Session Fee (INR)</label>
-                <input type="number" min="0" value={editForm.sessionFee || ""} onChange={e => setEditForm({ ...editForm, sessionFee: Number(e.target.value) })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Session Fee (e.g. 500)" />
-              </div>
             </div>
             <button onClick={handleSaveProfile} className="mt-6 w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-3.5 rounded-xl font-bold hover:from-teal-700 hover:to-cyan-700 shadow-lg flex items-center justify-center gap-2 transition"><Save size={18} /> Save Changes</button>
           </div>
@@ -504,10 +500,9 @@ const MentorDashboard = () => {
             </div>
 
             {/* Stats Metrics Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               {[
                 { label: "Lectures", val: lectures?.length || 0, icon: Video, color: "text-teal-600 dark:text-teal-400", bg: "bg-teal-50 dark:bg-teal-950/40", border: "border-teal-100 dark:border-teal-900/30" },
-                { label: "Session Fee", val: `₹${profile.sessionFee || 500}`, icon: Wallet, color: "text-cyan-600 dark:text-cyan-400", bg: "bg-cyan-50 dark:bg-cyan-950/40", border: "border-cyan-100 dark:border-cyan-900/30" },
                 { label: "Rating", val: lectures?.length ? "4.9" : "New", icon: Star, color: "text-amber-500 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/10", border: "border-amber-100 dark:border-amber-900/30" },
                 { label: profile.isVerified ? "Verified" : "In review", val: profile.isVerified ? "✓" : "…", icon: BadgeCheck, color: profile.isVerified ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400", bg: profile.isVerified ? "bg-emerald-50 dark:bg-emerald-950/40" : "bg-amber-50 dark:bg-amber-900/10", border: profile.isVerified ? "border-emerald-100 dark:border-emerald-900/30" : "border-amber-100 dark:border-amber-900/30" },
               ].map((s, i) => (

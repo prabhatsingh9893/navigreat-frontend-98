@@ -10,8 +10,8 @@ import { questions } from '../seo.js';
 import CampusScene from '../components/CampusScene.jsx';
 
 const steps = [
-  ['Choose a mentor', 'Compare colleges, branches and fees.'],
-  ['Pick a time', 'Book a slot that fits your schedule.'],
+  ['Choose a mentor', 'Compare colleges and branches.'],
+  ['Start a chat', 'Ask about a time that works for you both.'],
   ['Talk one-on-one', 'Bring your questions to a video call.'],
 ];
 const wrap = 'mx-auto max-w-[1240px] px-5 sm:px-8';
@@ -120,11 +120,10 @@ function HomePage() {
                   </div>
                   <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">{m.branch}</p>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t dark:border-[#323232] pt-4 text-sm">
-                    {m.sessionFee != null && <span><b>₹{m.sessionFee}</b> / session</span>}
                     <span className="inline-flex items-center gap-1 font-bold">View profile <ArrowUpRight size={16}/></span>
                   </div>
                 </Link>
-              )) : <Link to="/mentors" className={card + ' md:col-span-3 flex items-center justify-between gap-4 hover:border-teal-500'}>Explore the full directory by college, branch and fee <ArrowRight/></Link>}
+              )) : <Link to="/mentors" className={card + ' md:col-span-3 flex items-center justify-between gap-4 hover:border-teal-500'}>Explore the full directory by college and branch <ArrowRight/></Link>}
           </div>
         </section>
         <section className="bg-[#101010] text-white">

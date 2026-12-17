@@ -143,7 +143,7 @@ const AboutPage = () => {
                   </div>
                   {/* Checklist */}
                   <ul className="mt-8 space-y-3">
-                    {['Verified IIT & NIT mentors', 'Live 1-on-1 sessions', 'Personalised career roadmaps', 'Secure payment system'].map((item, i) => (
+                    {['Verified IIT & NIT mentors', 'Live 1-on-1 sessions', 'Personalised career roadmaps', 'Direct mentor chat'].map((item, i) => (
                       <li key={i} className="flex items-center gap-3 text-slate-700 dark:text-slate-300 font-medium">
                         <div className="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
                           <CheckCircle size={14} className="text-teal-600 dark:text-teal-400" />
