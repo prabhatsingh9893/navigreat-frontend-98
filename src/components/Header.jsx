@@ -193,6 +193,7 @@ const Header = () => {
               return (
                 <Link
                   key={to}
+                  aria-current={active ? "page" : undefined}
                   to={to}
                   className={`relative whitespace-nowrap px-2 lg:px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-150 ${
                     active ? activeLinkColor : linkColor

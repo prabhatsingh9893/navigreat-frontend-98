@@ -1,3 +1,4 @@
+import './inside.css';
 import './mentor-performance.css';
 import { updateHead } from './seo.js';
 import React, { Suspense, useEffect } from 'react';
@@ -96,7 +97,7 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
   // Note: Google Auth redirect result is handled by LoginPage.jsx — no global check needed here.
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden min-h-screen flex flex-col">
+    <div data-view={location.pathname === "/" ? undefined : location.pathname.split("/")[1]} className="w-full max-w-full overflow-x-hidden min-h-screen flex flex-col">
 
       {/* 👉 2. TOASTER COMPONENT ADDED HERE */}
       <Toaster position="top-center" reverseOrder={false} />

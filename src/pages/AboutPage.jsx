@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Users, Target, ArrowRight, BookOpen, Heart, Zap, Globe, Star, CheckCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, Heart, Zap, Globe, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FadeIn } from '../components/Animations';
@@ -27,16 +27,9 @@ const values = [
   {
     icon: <Zap size={26} />,
     title: 'Speed & Simplicity',
-    desc: 'From signup to your first session in under 10 minutes. No bureaucracy, no friction.',
+    desc: 'Compare profiles, choose a time and bring your questions to a one-on-one session.',
     grad: 'from-cyan-500 to-teal-600',
   },
-];
-
-const teamHighlights = [
-  { val: '500+', label: 'Students Guided', color: 'text-teal-600 dark:text-teal-400' },
-  { val: '50+', label: 'Expert Mentors', color: 'text-cyan-600 dark:text-cyan-400' },
-  { val: '23+', label: 'IITs Covered', color: 'text-sky-600 dark:text-sky-400' },
-  { val: '4.9★', label: 'Average Rating', color: 'text-amber-500 dark:text-amber-400' },
 ];
 
 const AboutPage = () => {
@@ -44,124 +37,26 @@ const AboutPage = () => {
     <PageTransition>
       <div className="font-sans bg-slate-50 dark:bg-[#080808] text-slate-900 dark:text-slate-100 pt-20">
 
-        {/* ====== 1. HERO ====== */}
-        <section className="relative py-28 overflow-hidden">
-          {/* Gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
-          {/* Orbs */}
-          <div className="absolute top-0 left-0 w-96 h-96 bg-teal-500/30 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
-          {/* Grid */}
-          <div className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-                                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
-              backgroundSize: '50px 50px'
-            }}
-          />
 
-          <div className="container mx-auto px-6 relative z-10 text-center">
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-              <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-teal-200 text-sm font-bold tracking-wider mb-6">
-                Our Mission
-              </span>
-              <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-8 leading-tight tracking-tight">
-                Empowering the Next
-                <br />
-                <span className="text-gradient-cyan">Generation of Engineers</span>
-              </h1>
-              <p className="max-w-2xl mx-auto text-xl text-teal-200/90 leading-relaxed">
-                NaviGreat is bridging the gap between ambition and achievement. We connect aspiring students with verified mentors from top IITs and NITs to democratise career guidance.
-              </p>
-            </motion.div>
+        <section className="inner-hero text-center px-5 py-16">
+          <p className="eyebrow">About NaviGreat</p>
+          <h1>College choices, <span>firsthand advice.</span></h1>
+          <p>Ask students at IITs, NITs and other colleges what their classes, projects and internships are actually like.</p>
+          <Link to="/mentors" className="btn-primary mt-7">Meet the mentors <ArrowRight size={18}/></Link>
+        </section>
+        <section className="grid lg:grid-cols-2 items-center gap-10 max-w-6xl mx-auto px-6 py-16">
+          <img className="w-full rounded-3xl aspect-[5/4] object-cover" src="/campus-mentorship.jpg" alt="Two students working together on campus" />
+          <div>
+            <p className="eyebrow">Why we started</p>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mt-4">What a brochure can’t tell you</h2>
+            <p className="text-neutral-300 leading-7 my-5">A syllabus lists the labs. A senior can explain what they built last week, how they found a project team and what they wish they had known before choosing their branch.</p>
+            <p className="text-neutral-300 leading-7">NaviGreat gives you a place to ask those questions directly. Start with a decision you’re facing.</p>
+            <ul className="mt-6 space-y-3">
+              {['Compare two branches on your shortlist','Get feedback on an internship project','Practise explaining your work in an interview'].map(t => <li className="flex items-center gap-3" key={t}><CheckCircle size={18} className="text-teal-300 shrink-0"/>{t}</li>)}
+            </ul>
           </div>
         </section>
-
-        {/* ====== 2. STATS STRIP ====== */}
-        <section className="py-16 bg-white dark:bg-slate-900/50 border-y border-slate-100 dark:border-slate-800">
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {teamHighlights.map((s, idx) => (
-                <FadeIn key={idx} delay={idx * 0.1}>
-                  <div className="text-center">
-                    <p className={`text-4xl md:text-5xl font-extrabold ${s.color} mb-1`}>{s.val}</p>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium text-sm">{s.label}</p>
-                  </div>
-                </FadeIn>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ====== 3. OUR STORY ====== */}
-        <section className="py-28">
-          <div className="container mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-16 items-center">
-              <FadeIn direction="right">
-                <div className="relative">
-                  <img
-                    src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                    alt="Team collaboration"
-                    className="rounded-3xl shadow-2xl shadow-slate-200/60 dark:shadow-black/40 w-full object-cover"
-                  />
-                  {/* Floating card */}
-                  <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
-                    className="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center">
-                        <Star size={24} className="text-white fill-white" />
-                      </div>
-                      <div>
-                        <p className="font-extrabold text-slate-900 dark:text-white text-xl">4.9/5</p>
-                        <p className="text-slate-500 dark:text-slate-400 text-xs">Average session rating</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              </FadeIn>
-
-              <FadeIn delay={0.2}>
-                <div>
-                  <span className="inline-block px-4 py-1.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 text-sm font-bold tracking-wide mb-6 border border-teal-200 dark:border-teal-800">
-                    Why We Started
-                  </span>
-                  <h2 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-6 leading-tight">
-                    Talent is everywhere.
-                    <br />
-                    <span className="text-gradient-blue">Opportunity is not.</span>
-                  </h2>
-                  <div className="space-y-5 text-slate-600 dark:text-slate-400 leading-relaxed text-lg">
-                    <p>
-                      It started with a simple observation: many brilliant students fail to crack top exams or land dream jobs simply due to a lack of guidance — not ability.
-                    </p>
-                    <p>
-                      We decided to build a platform that removes barriers. No more cold-emailing seniors or guessing your path. Get 1-on-1 mentorship from those who&apos;ve already done it.
-                    </p>
-                  </div>
-                  {/* Checklist */}
-                  <ul className="mt-8 space-y-3">
-                    {['Verified IIT & NIT mentors', 'Live 1-on-1 sessions', 'Personalised career roadmaps', 'Direct mentor chat'].map((item, i) => (
-                      <li key={i} className="flex items-center gap-3 text-slate-700 dark:text-slate-300 font-medium">
-                        <div className="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
-                          <CheckCircle size={14} className="text-teal-600 dark:text-teal-400" />
-                        </div>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/mentors" className="btn-primary mt-10 px-8 py-4 rounded-2xl text-base inline-flex">
-                    Meet Our Mentors <ArrowRight size={18} />
-                  </Link>
-                </div>
-              </FadeIn>
-            </div>
-          </div>
-        </section>
-
-        {/* ====== 4. OUR VALUES ====== */}
+      {/* ====== 4. OUR VALUES ====== */}
         <section className="py-24 bg-white dark:bg-slate-900/30">
           <div className="container mx-auto px-6">
             <FadeIn>

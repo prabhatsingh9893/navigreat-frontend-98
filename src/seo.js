@@ -1,4 +1,8 @@
 export const origin = 'https://www.navigreat98.me'
+export const profiles = {
+  LinkedIn: 'https://www.linkedin.com/company/navigreat-the-path-finder/',
+  Instagram: 'https://www.instagram.com/navigreat98/'
+}
 export const pages = {
   '/': ['NaviGreat | 1:1 Mentorship with IIT & NIT Seniors', 'Find a senior on NaviGreat by college or branch. Get one-on-one help choosing a course, planning internships or preparing for interviews.', 'NaviGreat student mentorship'],
   '/mentors': ['Find an IIT or NIT Mentor | NaviGreat', 'Search by college or engineering branch and sign in to view a mentor’s profile and start a conversation.', 'Find a mentor'],
@@ -31,7 +35,7 @@ export function head(path) {
       '@type': 'Organization', '@id': origin + '/#organization',
       name: 'NaviGreat', url: origin + '/', logo: origin + '/favicon.png',
       description: intro,
-      sameAs: ['https://www.linkedin.com/company/navigreat-the-path-finder/']
+      sameAs: Object.values(profiles)
     }
   }
   return `<title data-seo>${title}</title>

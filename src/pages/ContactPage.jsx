@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Twitter, Linkedin, Instagram, Facebook } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Linkedin, Instagram } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 import PageTransition from '../components/PageTransition';
 import { FadeIn } from '../components/Animations';
@@ -80,32 +80,11 @@ function ContactPage() {
     <PageTransition className="pt-20 bg-slate-50 dark:bg-[#080808] min-h-screen">
 
       {/* 1. HERO SECTION */}
-      <section className="relative py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
-        <div className="absolute top-0 left-0 w-96 h-96 bg-teal-500/30 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }}
-        />
-        <div className="container mx-auto text-center relative z-10 max-w-3xl px-6">
-          <FadeIn>
-            <span className="inline-block py-1.5 px-4 rounded-full bg-white/10 border border-white/20 text-teal-200 text-sm font-bold tracking-wider mb-6">
-              Get in Touch
-            </span>
-            <h1 className="text-5xl md:text-6xl font-extrabold text-white mb-6 leading-tight tracking-tight">
-              We&apos;d love to hear from you.
-            </h1>
-            <p className="text-xl text-teal-200/90 leading-relaxed">
-              Have a question about our mentorship program? Want to partner with us?
-              Fill out the form below or reach out directly.
-            </p>
-          </FadeIn>
-        </div>
-      </section>
+      <section className="inner-hero py-14 px-5 text-center">
+          <p className="eyebrow">Contact NaviGreat</p>
+          <h1>How can we <span>help?</span></h1>
+          <p>Ask about a session, report a booking issue or share feedback.</p>
+        </section>
 
       <div className="container mx-auto px-6 py-16">
         <div className="grid lg:grid-cols-3 gap-12">
@@ -138,15 +117,13 @@ function ContactPage() {
                 <h3 className="text-sm font-bold text-gray-500 dark:text-[#8696a0] uppercase tracking-wider mb-4">Follow Us</h3>
                 <div className="flex gap-4">
                   {[
-                    { Icon: Twitter, href: '#' },
                     { Icon: Linkedin, href: 'https://www.linkedin.com/company/navigreat-the-path-finder/?viewAsMember=true' },
-                    { Icon: Instagram, href: '#' },
-                    { Icon: Facebook, href: '#' }
+                    { Icon: Instagram, href: 'https://www.instagram.com/navigreat98/' },
                   ].map(({ Icon, href }, i) => (
                     <motion.a
                       key={i}
                       whileHover={{ y: -3 }}
-                      href={href}
+                      href={href} aria-label={Icon === Instagram ? "Instagram" : "LinkedIn"}
                       target={href !== '#' ? '_blank' : undefined}
                       rel={href !== '#' ? 'noopener noreferrer' : undefined}
                       className="p-3 bg-white dark:bg-[#181818] border border-gray-200 dark:border-[#343434] rounded-full text-gray-500 dark:text-[#8696a0] hover:text-teal-600 dark:hover:text-teal-400 hover:border-teal-200 transition-colors shadow-sm"
@@ -169,10 +146,10 @@ function ContactPage() {
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Name</label>
+                        <label htmlFor="contact-name" className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Name</label>
                         <input
                           type="text"
-                          name="name"
+                          id="contact-name" name="name"
                           value={formData.name}
                           onChange={handleChange}
                           required
@@ -181,10 +158,10 @@ function ContactPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Email</label>
+                        <label htmlFor="contact-email" className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Email</label>
                         <input
                           type="email"
-                          name="email"
+                          id="contact-email" name="email"
                           value={formData.email}
                           onChange={handleChange}
                           required
@@ -195,10 +172,10 @@ function ContactPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Subject</label>
+                      <label htmlFor="contact-subject" className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Subject</label>
                       <input
                         type="text"
-                        name="subject"
+                        id="contact-subject" name="subject"
                         value={formData.subject}
                         onChange={handleChange}
                         className="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#343434] text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 focus:border-transparent outline-none transition-all"
@@ -207,9 +184,9 @@ function ContactPage() {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Message</label>
+                      <label htmlFor="contact-message" className="block text-sm font-semibold text-gray-700 dark:text-[#e9edef] mb-2">Message</label>
                       <textarea
-                        name="message"
+                        id="contact-message" name="message"
                         value={formData.message}
                         onChange={handleChange}
                         rows="5"

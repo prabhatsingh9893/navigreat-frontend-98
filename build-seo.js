@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { apiBase, CARD_PATH } from './src/config.js'
 import { build } from 'vite'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { pages, head, origin } from './src/seo.js'
+import { pages, head, origin, profiles } from './src/seo.js'
 
 // Keep original brand assets for search engines. Serve a tab-sized icon and
 // a lossless, full-resolution copy of the same logo to modern browsers.
@@ -47,11 +47,12 @@ function preload(path) {
   }).join('')
 }
 const links = Object.entries(pages).map(([path, page]) => `<a href="${path}">${page[2]}</a>`).join(' · ')
+const social = Object.entries(profiles).map(([name, url]) => `<a href="${url}">${name}</a>`).join(' · ')
 mkdirSync('dist/_pages', { recursive: true })
 for (const [path, [, description, heading]] of Object.entries(pages)) {
   const prerender = path === '/' || path === '/mentors'
   const content = prerender ? render(path) :
-    '<main style="max-width:65ch;margin:10vh auto;padding:1rem;font-family:system-ui"><h1>' + heading + '</h1><p>' + description + '</p><nav>' + links + '</nav></main>'
+    '<main style="max-width:65ch;margin:10vh auto;padding:1rem;font-family:system-ui"><h1>' + heading + '</h1><p>' + description + '</p><nav>' + links + '</nav><footer>NaviGreat on ' + social + '</footer></main>'
   const root = prerender ? '<div id="root" data-route="' + path + '">' : '<div id="root">'
   const html = template.replace('</head>', preload(path) + head(path) + '</head>')
     .replace('<div id="root"></div>', () => root + content + '</div>')

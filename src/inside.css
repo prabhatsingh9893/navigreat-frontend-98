@@ -1,0 +1,54 @@
+/* Inner pages only. The homepage keeps its own design. */
+[data-view] {
+  --mint: #69efcf;
+  --panel: #151515;
+  --edge: #ffffff1f;
+  background: #080808;
+  color: #f5f5f5;
+}
+[data-view] header nav a[aria-current="page"] { color:var(--mint); background:#69efcf12; }
+[data-view] header a[href="/signup"], [data-view] .btn-primary {
+  background:var(--mint) !important;
+  color:#061b16;
+  border:1px solid transparent;
+  box-shadow:none;
+  border-radius:.85rem;
+}
+[data-view] :is(.btn-primary,header a[href="/signup"]):hover {background:#a1ffe8 !important;}
+[data-view] .inner-hero {
+  background: radial-gradient(ellipse at top, #12342c88, transparent 70%), #050505;
+  border-bottom:1px solid var(--edge);
+}
+[data-view] .eyebrow {font-size:.74rem;letter-spacing:.17em;font-weight:700;text-transform:uppercase;color:var(--mint)}
+[data-view] .inner-hero h1 {font-size:clamp(2.15rem,5vw,4.2rem);font-weight:800;line-height:1.1;letter-spacing:-.05em;margin:1rem auto;text-wrap:balance}
+[data-view] .inner-hero h1 span {color:var(--mint)}
+[data-view] .inner-hero h1 + p {max-width:39rem;font-size:clamp(1rem,1.4vw,1.13rem);line-height:1.65;color:#c3cbc9;margin:auto;text-wrap:pretty}
+[data-view="mentors"] .inner-hero form {margin-top:1.8rem;background:#161918;border-color:#ffffff38}
+[data-view] :is(h1,h2,h3) {overflow-wrap:anywhere;text-wrap:balance}
+[data-view] :is(button,a,summary):focus-visible {outline:2px solid var(--mint);outline-offset:3px}
+[data-view] :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select):focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+[data-view] form[role=search]:focus-within {border-color:var(--mint);box-shadow:0 0 0 3px #69efcf20}
+[data-view] form[role=search] input:focus-visible {outline:none}
+[data-view] :is(input,textarea)::placeholder {color:#a3aaa9;opacity:1}
+[data-view] :is(.glass-card,.feature-card,.mentor-card-premium,.btn-secondary) {background:var(--panel);border:1px solid var(--edge);box-shadow:none}
+[data-view] :is(.feature-card,.mentor-card-premium,.btn-secondary):hover {border-color:#69efcf80}
+[data-view] :is(.text-gradient,.text-gradient-blue,.text-gradient-cyan) {background-image:linear-gradient(115deg,#a0ffe8,#55d9b9)}
+[data-view] footer>div.container {padding-top:3rem}
+[data-view] footer a {overflow-wrap:anywhere}
+[data-view] :is(.text-slate-450,.text-slate-350,.text-slate-255){color:#cdd5d3}
+[data-view]:is([data-view="dashboard"],[data-view="admin"],[data-view="mentor"]) main :is(.rounded-2xl,.rounded-3xl):is(.shadow-xl,.shadow-lg,.shadow-sm) {box-shadow:0 6px 26px #0002;border:1px solid var(--edge)}
+[data-view] main :is(table,details) {font-variant-numeric:tabular-nums}
+[data-view] main :is(th,td) {border-color:var(--edge)}
+[data-view] main tbody tr:hover {background:#69efcf09}
+[data-view] main :is(input,textarea,select) {min-width:0}
+[data-view] main :is(button,a,input,textarea,select) {scroll-margin-top:6rem}
+[data-view] :is(.prose,.prose p) {overflow-wrap:anywhere;line-height:1.8}
+[data-view] .prose h2 {border-top:1px solid var(--edge);padding-top:1.5rem}
+[data-view="chat"] main>div {height:calc(100dvh - 72px)}
+@media(max-width:640px){
+  [data-view] main :is(input,select,textarea){font-size:16px}
+  [data-view] main :is(.py-24,.py-28){padding-block:3rem}
+  [data-view] .inner-hero h1 {font-size:clamp(2rem,9vw,2.7rem)}
+  [data-view] main :is(.btn-primary,.btn-secondary,button[type=submit]){min-height:44px}
+  [data-view] footer .grid {gap:2rem}
+}

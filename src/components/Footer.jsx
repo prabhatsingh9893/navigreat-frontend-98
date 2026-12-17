@@ -1,6 +1,7 @@
 import React from 'react';
-import { Linkedin, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Linkedin, Instagram, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
+import { profiles } from '../seo.js';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import logo from '../assets/startup-logo.png';
 
@@ -19,10 +20,12 @@ const footerLinks = {
 };
 
 const socialLinks = [
-  { Icon: Linkedin, href: 'https://www.linkedin.com/company/navigreat-the-path-finder/', label: 'LinkedIn', color: 'hover:bg-blue-600' },
+  { Icon: Linkedin, href: profiles.LinkedIn, label: 'LinkedIn', color: 'hover:bg-blue-600' },
+  { Icon: Instagram, href: profiles.Instagram, label: 'Instagram', color: 'hover:bg-pink-700' },
 ];
 
 const Footer = () => {
+  const home = useLocation().pathname === "/";
   return (
     <footer className="relative bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 overflow-hidden border-t border-slate-200 dark:border-transparent">
 
@@ -37,7 +40,7 @@ const Footer = () => {
 
       {/* ====== CTA BANNER ====== */}
       <div className="relative z-10 container mx-auto px-6 pt-20 pb-8">
-        <div className="relative overflow-hidden rounded-3xl p-8 md:p-12 mb-20 border border-white/10"
+        {home && <div className="relative overflow-hidden rounded-3xl p-8 md:p-12 mb-20 border border-white/10"
           style={{ background: 'linear-gradient(135deg, #111, #102924)' }}
         >
           <div className="absolute inset-0 pointer-events-none">
@@ -60,7 +63,7 @@ const Footer = () => {
               Give Feedback <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
-        </div>
+        </div>}
 
         {/* ====== MAIN FOOTER GRID ====== */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
@@ -168,7 +171,7 @@ const Footer = () => {
               ))}
             </ul>
 
-            {/* Newsletter */}
+            {home ? <>
             <p className="text-xs text-slate-500 dark:text-slate-500 mb-3 font-medium uppercase tracking-wider">Newsletter</p>
             <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
               <input
@@ -183,6 +186,7 @@ const Footer = () => {
                 <Send size={16} />
               </button>
             </form>
+            </> : <Link to="/contact" className="inline-flex items-center gap-2 text-teal-300 font-semibold hover:underline">Contact support <ArrowRight size={16}/></Link>}
           </div>
         </div>
 

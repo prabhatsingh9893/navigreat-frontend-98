@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, MapPin, BookOpen, Frown, Sparkles, Filter, ChevronRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
+import { Search, MapPin, BookOpen, Frown, Filter, ChevronRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getMentors, cachedMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
@@ -31,6 +31,7 @@ function MentorsPage() {
     }, 160);
     return () => clearTimeout(timer);
   }, [draft, query, params, setParams]);
+  const [sort, setSort] = useState('default');
   const [activeFilter, setActiveFilter] = useState('All');
   const [loading, setLoading] = useState(() => !cachedMentors());
   const [error, setError] = useState(false);
@@ -55,6 +56,7 @@ function MentorsPage() {
 
   useEffect(() => { loadMentors(); }, [loadMentors]);
 
+  const results = React.useRef(null);
   const terms = searchTerm.toLowerCase().trim().split(/\s+/);
   const filteredMentors = mentors.filter(mentor => {
     const fields = [mentor.username, mentor.college, mentor.branch].join(' ').toLowerCase();
@@ -64,40 +66,17 @@ function MentorsPage() {
       (mentor.branch || '').toLowerCase().includes(activeFilter.toLowerCase());
     return matchesSearch && matchesFilter;
   });
+  if (sort === 'name') filteredMentors.sort((a,b) => (a.username || '').localeCompare(b.username || ''));
 
   return (
     <div className="min-h-screen w-full bg-slate-50 dark:bg-[#080808] overflow-x-hidden">
 
       {/* ====== HERO ====== */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
-        {/* Gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-neutral-950 to-neutral-900" />
-        {/* Orbs */}
-        <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-teal-600/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-cyan-600/15 rounded-full blur-3xl translate-x-1/3 translate-y-1/3" />
-        {/* Grid */}
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }}
-        />
-
-        <div className="max-w-5xl mx-auto px-6 relative z-10 text-center">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-teal-200 text-sm font-semibold mb-6">
-              <Sparkles size={14} className="text-amber-400" /> Connecting Ambitions
-            </div>
-            <h1 className="text-5xl md:text-6xl font-extrabold text-white mb-6 leading-tight tracking-tight">
-              Find Your Perfect{' '}
-              <span className="text-gradient-cyan">Mentor</span>
-            </h1>
-            <p className="text-xl text-teal-200/90 max-w-2xl mx-auto leading-relaxed mb-10">
-              Connect with seniors from IITs, NITs, and Top Universities who&apos;ve walked the road and are ready to guide you.
-            </p>
-          </motion.div>
-
+      <section className="inner-hero pt-32 pb-12">
+        <div className="max-w-5xl mx-auto px-5 text-center">
+          <p className="eyebrow">Mentor directory</p>
+          <h1>Find your <span>mentor.</span></h1>
+          <p>Search by college, branch or name.</p>
           {/* Search Bar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -105,46 +84,44 @@ function MentorsPage() {
             transition={{ delay: 0.2, duration: 0.5 }}
             className="max-w-2xl mx-auto"
           >
-            <div className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center p-2 focus-within:border-white/40 focus-within:bg-white/15 transition-all duration-300">
+            <form role="search" onSubmit={e => { e.preventDefault(); results.current?.focus(); }} className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center p-2 focus-within:border-white/40 focus-within:bg-white/15 transition-all duration-300">
               <Search className="ml-3 text-white/60 flex-shrink-0" size={22} />
               <input
-                type="text"
+                type="text" aria-label="Search mentors"
                 placeholder="Search by name, college, or branch..."
                 className="w-full pl-3 pr-4 py-3 bg-transparent border-none outline-none text-white text-base placeholder:text-white/50 font-medium"
                 value={draft}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               {searchTerm && (
-                <button aria-label="Clear search" onClick={() => setSearchTerm('')} className="p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <button type="button" aria-label="Clear search" onClick={() => setSearchTerm('')} className="p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all">
                   <X size={18} />
                 </button>
               )}
-              <button className="flex-shrink-0 bg-white text-teal-700 px-5 py-2.5 rounded-xl font-bold hover:bg-teal-50 transition-all shadow-lg shadow-black/10 text-sm hidden sm:block">
+              <button className="flex-shrink-0 bg-teal-300 text-black px-5 py-2.5 rounded-xl font-bold hover:bg-teal-50 transition-all shadow-lg shadow-black/10 text-sm hidden sm:block">
                 Search
               </button>
-            </div>
+            </form>
           </motion.div>
         </div>
 
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-slate-50 dark:from-[#080808] to-transparent" />
       </section>
 
       {/* ====== FILTERS + GRID ====== */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 pb-24">
+      <div ref={results} tabIndex={-1} aria-label="Mentor results" className="max-w-7xl mx-auto px-4 md:px-6 pt-7 pb-24 scroll-mt-20">
 
         {/* Filter chips */}
-        <div className="flex items-center gap-3 mb-10 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex items-center gap-2 mb-5 flex-wrap">
           <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-sm font-medium flex-shrink-0">
             <Filter size={15} /> Filter:
           </div>
           {BRANCH_FILTERS.map((filter) => (
             <button
-              key={filter}
+              key={filter} aria-pressed={activeFilter === filter}
               onClick={() => setActiveFilter(filter)}
               className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 activeFilter === filter
-                  ? 'bg-teal-600 text-white shadow-lg shadow-teal-500/25 scale-105'
+                  ? 'bg-teal-300 text-black'
                   : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300 dark:hover:border-teal-600 hover:text-teal-600 dark:hover:text-teal-400'
               }`}
             >
@@ -153,9 +130,17 @@ function MentorsPage() {
           ))}
         </div>
 
+        <div className="flex flex-wrap items-center gap-3 mb-6 justify-between">
+          <label className="flex items-center gap-2 text-sm text-neutral-300">Sort by
+            <select className="bg-neutral-900 border border-white/15 rounded-xl px-3 py-2 text-white" value={sort} onChange={e=>setSort(e.target.value)}>
+              <option value="default">Default</option><option value="name">Name A–Z</option>
+            </select>
+          </label>
+          {(searchTerm || activeFilter !== 'All' || sort !== 'default') && <button className="text-teal-300 text-sm font-semibold" onClick={() => {setSearchTerm('');setSort('default');setActiveFilter('All')}}>Reset all</button>}
+        </div>
         {/* Results count */}
         {!loading && !error && (
-          <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
+          <p role="status" className="text-slate-500 dark:text-slate-400 text-sm mb-6">
             Showing <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMentors.length}</span> mentor{filteredMentors.length !== 1 ? 's' : ''}
             {searchTerm && <> for &ldquo;<span className="text-teal-600 dark:text-teal-400">{searchTerm}</span>&rdquo;</>}
             {activeFilter !== 'All' && <> in <span className="text-cyan-600 dark:text-cyan-400">{activeFilter}</span></>}
