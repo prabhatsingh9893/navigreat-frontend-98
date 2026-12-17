@@ -18,6 +18,18 @@
   ],
   "rewrites": [
     {
+      "source": "/campus",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/buddies",
+      "destination": "/_pages/app.html"
+    },
+    {
+      "source": "/ask-seniors",
+      "destination": "/_pages/app.html"
+    },
+    {
       "source": "/__/auth/:path*",
       "destination": "https://edumentor-auth-37712.firebaseapp.com/__/auth/:path*"
     },
