@@ -12,6 +12,7 @@ import Footer from './components/Footer.jsx';
 import Loader from './components/Loader';
 import ScrollToTop from './components/ScrollToTop';
 // ✅ LAZY LOAD ALL PAGES TO REDUCE BUNDLE SIZE
+const Campus = React.lazy(() => import('./pages/Campus.jsx'));
 const LazyHome = React.lazy(() => import('./pages/HomePage.jsx'));
 const AboutPage = React.lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage.jsx'));
@@ -123,6 +124,9 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
               <Route path="/terms" element={<AppTerms />} />
 
               <Route path="/mentors" element={<MentorsPage />} />
+              <Route path="/campus" element={<Campus />} />
+              <Route path="/buddies" element={<Campus />} />
+              <Route path="/ask-seniors" element={<Campus />} />
               {/* Protected routes */}
               <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
               <Route path="/dashboard/student" element={<ProtectedRoute><RoleBasedRoute requiredRole="student"><StudentDashboard /></RoleBasedRoute></ProtectedRoute>} />

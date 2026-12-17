@@ -1,6 +1,6 @@
 import { signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { auth, provider } from '../firebaseConfig';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
@@ -31,6 +31,8 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const verifyingRef = useRef(false); // Guard against duplicate backend calls
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
+  const destination = ['/campus', '/buddies', '/ask-seniors'].includes(from) ? from : '/';
 
   // Redirect if already logged in
   useEffect(() => {
@@ -70,7 +72,7 @@ function LoginPage() {
         localStorage.setItem('token', data.token);
         localStorage.setItem('userData', JSON.stringify(data.user));
         toast.success("Login Successful!");
-        navigate('/');  // Use React Router instead of full page reload
+        navigate(destination);
         window.location.reload(); // Single reload to update Header state
       } else {
         verifyingRef.current = false;
@@ -126,7 +128,7 @@ function LoginPage() {
         localStorage.setItem('token', data.token);
         localStorage.setItem('userData', JSON.stringify(data.user));
         toast.success("Welcome back!");
-        window.location.href = "/";
+        window.location.href = destination;
       } else {
         toast.error(data.message);
       }

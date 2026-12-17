@@ -1,0 +1,65 @@
+.cp-page {
+  --mint:#76efd0; --line:#272e30;
+  background:radial-gradient(ellipse 530px 300px at 75% 145px,#10312b88,transparent),#07090a;
+  color:#f5f8f9; color-scheme:dark; min-height:95vh; padding:124px 5% 84px;
+  font-size:15px; overflow-wrap:anywhere;
+}
+.cp-wrap {max-width:1060px; margin:auto}
+.cp-page header {display:flex; align-items:center; justify-content:space-between; gap:30px}
+.cp-page h1 {font-size:clamp(34px,4.7vw,60px); font-weight:700; line-height:1.08; letter-spacing:-.05em; margin:14px 0}
+.cp-page h2 {font-size:20px; font-weight:650; letter-spacing:-.025em}
+.cp-page p,.cp-page time {color:#a8b3b7; line-height:1.6; white-space:pre-wrap}
+.cp-page header p {font-size:17px; max-width:625px}
+.cp-page small {display:flex; gap:6px; align-items:center; color:var(--mint); font-size:13px; font-weight:600}
+.cp-page header small {letter-spacing:.17em; font-size:11px}
+.cp-orbit,.cp-avatar {display:grid; place-items:center; border-radius:50%; background:#15352e; color:var(--mint)}
+.cp-orbit {width:100px; height:100px; flex:none; margin-right:6%; border:1px solid #428b79; box-shadow:0 0 0 20px #0f2924,0 0 0 21px #21423b,0 0 0 41px #0d211e,0 0 0 42px #193531}
+.cp-avatar {width:44px;height:44px; font-size:20px}
+.cp-page nav {display:flex; border-bottom:1px solid var(--line); gap:32px; margin:34px 0 26px}
+.cp-page nav a {display:flex; align-items:center; gap:9px; padding:14px 0; border-bottom:2px solid transparent; font-weight:600; color:#acb5b8}
+.cp-page nav a[aria-current],.cp-page nav a:hover {color:var(--mint); border-color:currentColor}
+.cp-page section,.cp-page aside {padding:24px; border-radius:18px; border:1px solid var(--line); background:#101416; margin-bottom:14px}
+.cp-page :is(section,form,blockquote)>*+* {margin-top:13px}
+.cp-page button,.cp-page .cp-primary,.cp-page input,.cp-page select,.cp-page textarea {
+  font:inherit; font-size:14px; min-height:44px; background:#090c0e; border:1px solid #333b3e; border-radius:11px;
+  color:#f4f8f9; padding:10px 14px; max-width:100%; min-width:0;
+}
+.cp-page input,.cp-page textarea,.cp-page label select {width:100%;display:block}
+.cp-page textarea {min-height:92px;resize:vertical}
+.cp-page label {font-size:13px; color:#bcc7cd}
+.cp-page label>* {margin-top:6px}
+.cp-page button,.cp-page .cp-primary {display:inline-flex; align-items:center; justify-content:center; cursor:pointer; gap:8px; font-weight:600}
+.cp-page .cp-primary {background:var(--mint); color:#06251d; border-color:transparent}
+.cp-page button:hover,.cp-page .cp-primary:hover {border-color:var(--mint);filter:brightness(1.1)}
+.cp-page button:disabled {opacity:.55;cursor:default}
+.cp-page :focus-visible {outline:2px solid var(--mint); outline-offset:2px}
+.cp-row {display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.cp-page form .cp-row {align-items:flex-end}
+.cp-grow {flex:1 1 190px; min-width:0}
+.cp-tools {margin:24px 0 16px;justify-content:space-between}
+.cp-grid,.cp-columns {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:16px}
+.cp-grid section {display:flex; flex-direction:column; margin:0}
+.cp-grid section>p {flex:1}
+.cp-columns {grid-template-columns:260px minmax(0,1fr); gap:28px; align-items:start}
+.cp-page aside {padding:12px}
+.cp-page aside h2 {margin:6px 12px 12px}
+.cp-page aside button {display:block; text-align:left; width:100%; padding:13px; border-color:transparent; background:transparent}
+.cp-page aside small {font-weight:400; color:#9faeb4; margin-top:4px}
+.cp-page aside button[aria-pressed=true] {background:#15312b; color:var(--mint)}
+.cp-title {margin:8px 0 22px}
+.cp-page .cp-text {font-size:17px; color:#e7edef}
+.cp-page blockquote {border-left:2px solid #3e7568; padding:10px 16px; background:#151c1e}
+.cp-page time {margin-left:auto; font-size:12px}
+@media(max-width:760px) {
+  .cp-page {padding:100px 4% 48px}
+  .cp-orbit,.cp-page aside h2 {display:none}
+  .cp-page header p {font-size:15px}
+  .cp-page nav {gap:0; justify-content:space-between; margin:18px 0}
+  .cp-page nav a {flex-direction:column; font-size:13px; gap:4px; padding:10px 2px}
+  .cp-columns {display:block}
+  .cp-page aside {display:flex; overflow-x:auto; padding:6px}
+  .cp-page aside button {flex:none; width:auto; white-space:nowrap; padding:10px}
+  .cp-page section {padding:16px}
+  .cp-page label {flex:1 1 120px; min-width:0}
+  .cp-page form label.cp-grow,.cp-page .cp-tools input {flex-basis:100%}
+}
