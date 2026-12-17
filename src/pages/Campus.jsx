@@ -12,9 +12,10 @@ const tabs = [
 ];
 
 async function api(path, method = 'GET', body) {
+  const multipart = body instanceof FormData;
   const response = await fetch(API_BASE_URL + '/campus/' + path, {
-    method, headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+    method, headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), ...(multipart ? {} : { 'Content-Type': 'application/json' }) },
+    body: multipart ? body : JSON.stringify(body)
   });
   const data = await response.json();
   if (!response.ok) throw Error(data.message || 'Please try again.');
@@ -160,28 +161,117 @@ function Feed({ room }) {
   </>;
 }
 
+function IdForm({ current, busy, save, refresh }) {
+  const { name, status, reason } = current;
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    if (!file) { setPreview(''); return; }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  if (status === 'pending') return <section>
+    <small><ShieldCheck size={17}/> PENDING REVIEW</small>
+    <h2>Your ID is with the admin team</h2>
+    <p>Check back here for a decision. Unreviewed photos expire after seven days.</p>
+    <div className="cp-row"><button onClick={refresh}>Check status</button>
+      <button disabled={busy} onClick={() => confirm('Withdraw your request and delete the photo?') &&
+        save('ids','DELETE',{room:name})}>Withdraw</button></div>
+  </section>;
+  return <section>
+    <small><ShieldCheck size={17}/> COLLEGE ID VERIFICATION</small>
+    {status === 'rejected' && <p role="alert">Please resubmit your ID. Review feedback — {reason}</p>}
+    <h2>Verify your college ID</h2>
+    <p>Keep your name, college and validity dates visible. Cover your ID number, QR code, barcode and other personal details before uploading.</p>
+    <form onSubmit={e => {
+      e.preventDefault();
+      const form = new FormData();
+      form.append('room',name);
+      form.append('card',file);
+      save('ids','POST',form,() => setFile(null));
+    }}>
+      <label>ID photo · JPG or PNG · Up to 3 MB
+        <input type="file" required accept="image/jpeg,image/png" onChange={e => {
+          const item = e.target.files[0];
+          if (item && (!['image/jpeg','image/png'].includes(item.type) || item.size > 3145728)) {
+            e.target.value = '';
+            setFile(null);
+            toast.error('Choose a JPEG or PNG up to 3 MB.');
+          } else setFile(item);
+        }}/>
+      </label>
+      {preview && <img className="cp-card-photo" src={preview} alt="Selected ID preview"/>}
+      <p>Only an admin can review your photo. It is encrypted and deleted after review or withdrawal. Pending requests expire after seven days.</p>
+      <button className="cp-primary" disabled={!file || busy}>{busy ? 'Uploading…' : 'Submit for review'}</button>
+    </form>
+  </section>;
+}
+
+function IdReview({ item, reasons, save, busy }) {
+  const {data, fallback} = useResource('reviews/' + item._id);
+  const [reason, setReason] = useState('');
+  if (fallback) return fallback;
+  const decide = status => {
+    if (confirm((status === 'approved' ? 'Approve' : 'Reject') + ' this request and delete its photo?')) {
+      save('reviews/' + item._id, 'POST', {status, reason, version:data.version});
+    }
+  };
+  return <div>
+    <p>Check the name, college and validity before deciding. Do not save or share this image.</p>
+    <img className="cp-card-photo" alt="College ID for review" src={'data:image/jpeg;base64,' + data.image}/>
+    <div className="cp-row">
+      <button disabled={busy || !item.user} className="cp-primary" onClick={() => decide('approved')}>Approve ID</button>
+      <select aria-label="Reason for rejection" value={reason} onChange={e => setReason(e.target.value)}>
+        <option value="">Rejection reason</option>{reasons.map(r => <option key={r}>{r}</option>)}
+      </select>
+      <button disabled={busy || !reason} onClick={() => decide('rejected')}>Reject ID</button>
+    </div>
+  </div>;
+}
+
+function Reviews() {
+  const {data, fallback, save, busy, refresh} = useResource('reviews');
+  const [selected, select] = useState('');
+  return <>
+    <div className="cp-row cp-tools"><h2>College ID requests</h2><Refresh refresh={refresh}/></div>
+    {fallback || (data.requests.length ? data.requests.map(item => <section key={item._id}>
+      <div className="cp-row"><strong className="cp-grow">{item.user?.username || 'Deleted account'} · {item.room}</strong>
+        <button onClick={() => select(selected === item._id ? '' : item._id)}>{selected === item._id ? 'Close' : 'Review ID'}</button>
+      </div>
+      {selected === item._id && <IdReview item={item} reasons={data.reasons} save={save} busy={busy}/>}
+    </section>) : <p>No pending college IDs.</p>)}
+  </>;
+}
+
+
 function Communities() {
-  const { data, save, busy, fallback } = useResource('rooms');
+  const reviewing = new URLSearchParams(useLocation().search).get('review') === '1';
+  const { data, save, busy, fallback, refresh } = useResource('rooms');
   const [selected, select] = useState('');
   if (fallback) return fallback;
   const current = data.rooms.find(r => r.name === selected) || data.rooms.find(r => r.joined) || data.rooms[0];
   const { name, joined } = current;
-  return <div className="cp-columns">
+  return <>
+    {data.admin && <div className="cp-tools"><Link className="cp-primary" to={reviewing ? '/campus' : '/campus?review=1'}>{reviewing ? 'Back to groups' : 'Review college IDs'}</Link></div>}
+    {reviewing && data.admin ? <Reviews /> : <div className="cp-columns">
     <aside><h2>Colleges</h2>{data.rooms.map(r => <button key={r.name} aria-pressed={r.name === name} onClick={() => select(r.name)}>
-      {r.name}<small>{r.count} {r.count === 1 ? 'member' : 'members'}{r.joined && ' · Joined'}</small>
+      {r.name}<small>{r.count} {r.count === 1 ? 'member' : 'members'}{r.joined ? ' · Joined' : r.status === 'pending' ? ' · Pending' : ''}</small>
     </button>)}</aside>
     <div>
-      <div className="cp-row cp-title"><div className="cp-grow"><h2>{name}</h2><p>Any member can join. Only group members can read and post here.</p></div>
-        <button className={joined ? '' : 'cp-primary'} disabled={busy} onClick={() => {
+      <div className="cp-row cp-title"><div className="cp-grow"><h2>{name}</h2><p>{current.status === 'approved' ? 'College ID verified' : 'Only verified members of this college can join.'}</p></div>
+        {current.status === 'approved' && <button className={joined ? '' : 'cp-primary'} disabled={busy} onClick={() => {
           if (!joined || confirm('Leave this group? Your posts will stay visible to members.')) {
             select(name);
             save('rooms', 'PUT', {room:name,join:!joined});
           }
-        }}>{joined ? 'Leave group' : 'Join group'}</button>
+        }}>{joined ? 'Leave group' : 'Join group'}</button>}
       </div>
+      {current.status !== 'approved' && <IdForm key={name} current={current} busy={busy} save={save} refresh={refresh}/> }
       {joined && <Feed key={name} room={name} />}
     </div>
-  </div>;
+  </div>}
+  </>;
 }
 
 export default function Campus() {

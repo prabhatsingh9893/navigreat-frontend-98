@@ -63,3 +63,6 @@
   .cp-page label {flex:1 1 120px; min-width:0}
   .cp-page form label.cp-grow,.cp-page .cp-tools input {flex-basis:100%}
 }
+
+.cp-page .cp-card-photo {display:block; max-width:100%; max-height:65vh; object-fit:contain; margin:18px auto; border-radius:12px}
+.cp-page input::file-selector-button {color:var(--mint); margin-right:12px; cursor:pointer}
