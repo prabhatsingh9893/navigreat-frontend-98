@@ -129,7 +129,7 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
               <Route path="/terms" element={<AppTerms />} />
 
               <Route path="/mentors" element={<MentorsPage />} />
-              <Route path="/campus" element={<Campus />} />
+              <Route path="/campus" element={<Navigate to="/buddies" replace />} />
               <Route path="/buddies" element={<Campus />} />
               <Route path="/ask-seniors" element={<Campus />} />
               {/* Protected routes */}

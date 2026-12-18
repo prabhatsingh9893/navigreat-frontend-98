@@ -14,7 +14,7 @@ import { API_BASE_URL } from '../config';
 const NAV_LINKS = [
   { to: '/',        label: 'Home'         },
   { to: '/mentors', label: 'Find Mentors' },
-  { to: '/campus', label: 'Campus' },
+  { to: '/buddies', label: 'Campus' },
   { to: '/navimatch', label: 'NaviMatch' },
   { to: '/about',   label: 'About'        },
   { to: '/contact', label: 'Contact'      },
@@ -191,7 +191,7 @@ const Header = () => {
           {/* CENTER – Nav links (desktop) */}
           <nav className="hidden md:flex items-center gap-1 flex-1 justify-center">
             {NAV_LINKS.map(({ to, label }) => {
-              const active = location.pathname === to || (to === '/campus' && ['/buddies', '/ask-seniors'].includes(location.pathname));
+              const active = location.pathname === to || (to === '/buddies' && ['/buddies', '/ask-seniors'].includes(location.pathname));
               return (
                 <Link
                   key={to}
@@ -406,7 +406,7 @@ const Header = () => {
 
                 {/* Nav links */}
                 {NAV_LINKS.map(({ to, label }) => {
-                  const active = location.pathname === to || (to === '/campus' && ['/buddies', '/ask-seniors'].includes(location.pathname));
+                  const active = location.pathname === to || (to === '/buddies' && ['/buddies', '/ask-seniors'].includes(location.pathname));
                   return (
                     <Link
                       key={to}

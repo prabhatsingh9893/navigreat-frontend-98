@@ -121,7 +121,6 @@ const AdminPage = () => {
                         <p className="text-gray-500 dark:text-gray-400 mt-1">Manage users, approve mentors, and oversee the platform.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="rounded-lg px-4 py-2 bg-teal-800 text-white" onClick={() => navigate('/campus?review=1')}>College IDs</button>
                         <button onClick={exportCSV} className="flex items-center gap-2 bg-white dark:bg-[#181818] dark:text-[#e9edef] border border-gray-300 dark:border-[#343434] px-4 py-2 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:hover:bg-[#111111] transition">
                             <Download size={18} /> Export CSV
                         </button>
