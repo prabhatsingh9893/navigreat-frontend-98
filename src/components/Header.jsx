@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { to: '/',        label: 'Home'         },
   { to: '/mentors', label: 'Find Mentors' },
   { to: '/campus', label: 'Campus' },
+  { to: '/navimatch', label: 'NaviMatch' },
   { to: '/about',   label: 'About'        },
   { to: '/contact', label: 'Contact'      },
 ];

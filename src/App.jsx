@@ -33,6 +33,7 @@ const AppTerms = React.lazy(() => import('./pages/AppTerms'));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 const SessionEndedPage = React.lazy(() => import('./pages/SessionEndedPage'));
 const LiveSession = React.lazy(() => import('./pages/LiveSession.jsx'));
+const NaviMatch = React.lazy(() => import('./pages/NaviMatch.jsx'));
 const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard.jsx'));
 const MentorDashboard = React.lazy(() => import('./pages/MentorDashboard.jsx'));
 import RoleBasedRoute from './components/guards/RoleBasedRoute';
@@ -114,6 +115,7 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
           <Suspense fallback={<div className="h-screen flex items-center justify-center"><Loader text="Loading..." /></div>}>
             <Routes location={location} key={location.pathname}>
               {/* Public Routes */}
+              <Route path="/navimatch" element={<NaviMatch />} />
               <Route path="/" element={<HomePage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />

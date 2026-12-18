@@ -18,6 +18,10 @@
   ],
   "rewrites": [
     {
+      "source": "/navimatch",
+      "destination": "/_pages/app.html"
+    },
+    {
       "source": "/campus",
       "destination": "/_pages/app.html"
     },

@@ -40,6 +40,7 @@ export default defineConfig(() => ({
   },
   server: {
     proxy: {
+      '/api/navimatch': 'http://127.0.0.1:5088',
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
