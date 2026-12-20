@@ -19,7 +19,7 @@
   "rewrites": [
     {
       "source": "/navimatch",
-      "destination": "/_pages/app.html"
+      "destination": "/_pages/navimatch.html"
     },
     {
       "source": "/campus",

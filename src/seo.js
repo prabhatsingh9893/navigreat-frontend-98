@@ -1,10 +1,12 @@
 export const origin = 'https://www.navigreat98.me'
 export const profiles = {
+  YouTube: 'https://www.youtube.com/channel/UC2UNSMKucYHe19FHZY7LfrA',
   LinkedIn: 'https://www.linkedin.com/company/navigreat-the-path-finder/',
   Instagram: 'https://www.instagram.com/navigreat98/'
 }
 export const pages = {
-  '/': ['NaviGreat | 1:1 Mentorship with IIT & NIT Seniors', 'Find a senior on NaviGreat by college or branch. Get one-on-one help choosing a course, planning internships or preparing for interviews.', 'NaviGreat student mentorship'],
+  '/': ['NaviGreat | IIT & NIT Mentors and Internship Search', 'NaviGreat connects students with college seniors for one-on-one guidance on branches and interviews. Find internships in India with NaviMatch.', 'NaviGreat student mentorship'],
+  '/navimatch': ['NaviMatch by NaviGreat | Find Internships in India', 'Search internships in India by role and location. NaviMatch compares skills on your resume with listings in your browser. No account needed.', 'Find internships with NaviMatch by NaviGreat'],
   '/mentors': ['Find an IIT or NIT Mentor | NaviGreat', 'Search by college or engineering branch and sign in to view a mentor’s profile and start a conversation.', 'Find a mentor'],
   '/about': ['About NaviGreat | Student Mentorship', 'Learn how NaviGreat connects aspiring engineers with college seniors who share first-hand advice on courses, campus life and career choices.', 'About NaviGreat'],
   '/contact': ['Contact NaviGreat | Student and Mentor Support', 'Contact the NaviGreat team for help with your account, mentoring sessions or becoming a mentor.', 'Contact support'],
