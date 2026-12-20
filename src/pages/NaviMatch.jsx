@@ -11,10 +11,30 @@ export default function NaviMatch(){
  const [focus,setFocus]=useState(''),[area,setArea]=useState('India'),[query,setQuery]=useState(''),[limit,setLimit]=useState(10)
  useEffect(()=>{
    const controller=new AbortController()
-   fetch(API_BASE_URL+'/navimatch',{signal:controller.signal}).then(r=>r.json()).then(data=>{
-     if(!Array.isArray(data.jobs))throw Error()
-     setFeed(data)
-   }).catch(()=>{if(!controller.signal.aborted)setFeed({jobs:[],checked:0})})
+   async function load(){
+     for(const url of [API_BASE_URL+'/navimatch','/api/company-feeds']){
+       if(controller.signal.aborted)return
+       const attempt=new AbortController()
+       const abort=()=>attempt.abort()
+       controller.signal.addEventListener('abort',abort)
+       const timer=setTimeout(abort,12000)
+       try{
+         const response=await fetch(url,{signal:attempt.signal})
+         if(!response.ok)continue
+         const data=await response.json()
+         if(!Array.isArray(data.jobs)||(!data.checked&&!data.jobs.length))continue
+         if(!controller.signal.aborted)setFeed(data)
+         return
+       }catch{
+         // A sleeping or outdated backend can still be served by the public boards.
+       }finally{
+         clearTimeout(timer)
+         controller.signal.removeEventListener('abort',abort)
+       }
+     }
+     if(!controller.signal.aborted)setFeed({jobs:[],checked:0})
+   }
+   load()
    return ()=>controller.abort()
  },[refresh])
  const profile=useMemo(()=>analyze(text),[text])
@@ -93,7 +113,7 @@ export default function NaviMatch(){
    {!feed?<p>Checking company career pages…</p>:!feed.checked&&!results.length?<div className="nm-box">Company feeds unavailable. External searches still work. <button onClick={()=>{setFeed(null);setRefresh(refresh+1)}}>Retry</button></div>:<>
      <h2>{results.length} {results.length===1?'opening':'openings'}</h2>
      {active?.busy&&<p>Looking for Indian internships across job boards…</p>}
-     <p>{feed.stale?'Saved results · ':''}{feed.checked}/{feed.total} feeds reached · {new Date(feed.time).toLocaleString()} · Cached for 6h</p>
+     {!!feed.time&&<p>{feed.stale?'Saved results · ':''}{feed.checked}/{feed.total} feeds reached · {new Date(feed.time).toLocaleString()} · Cached for 6h</p>}
      <p>Includes related roles. Matches use skills mentioned in the title and available description. Confirm eligibility and deadlines with the employer.</p>
      {!results.length&&!active?.busy&&<div className="nm-box">{active?'No matching listings on these pages.':'No saved matches. Press Search internships to check job boards.'} <button onClick={()=>{setArea('All locations');setFocus('');setQuery('');setLookup(null)}}>See all locations and roles</button></div>}
      {results.slice(0,limit).map(j=><article className="nm-box" key={j.url}>
