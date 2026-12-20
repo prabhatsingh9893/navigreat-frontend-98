@@ -1,6 +1,6 @@
 import { signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { auth, provider } from '../firebaseConfig';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
@@ -31,8 +31,7 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const verifyingRef = useRef(false); // Guard against duplicate backend calls
   const navigate = useNavigate();
-  const from = useLocation().state?.from;
-  const destination = ['/campus', '/buddies', '/ask-seniors'].includes(from) ? from : '/';
+  const destination = '/';
 
   // Redirect if already logged in
   useEffect(() => {
