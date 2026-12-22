@@ -1,513 +1,261 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-    CheckCircle, Video, Share2, MessageSquare, Zap,
-    Briefcase, Calendar, Clock, Radio, MapPin,
-    ExternalLink, ArrowLeft, User as UserIcon, BookOpen
+    ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, CircleCheck,
+    Clock3, GraduationCap, MessageCircle, Radio, Share2, Video,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
-import { useMentorTrial } from './useMentorTrial';
 import CreditCheckout from '../components/CreditCheckout';
+import { useMentorTrial } from './useMentorTrial';
+import './MentorProfile.css';
 
-const getYouTubeID = (url) => {
-    if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
-};
+const EMPTY_SESSIONS = [];
 
-const MentorProfile = () => {
+function getYouTubeId(raw) {
+    try {
+        const url = new URL(raw);
+        if (url.protocol !== 'https:') return null;
+        const [section, slug] = url.pathname.split('/').filter(Boolean);
+        const id = url.hostname === 'youtu.be' ? section
+            : ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
+                ? (['embed', 'shorts', 'live'].includes(section) ? slug : url.searchParams.get('v'))
+                : null;
+        return /^[a-zA-Z0-9_-]{11}$/.test(id || '') ? id : null;
+    } catch {
+        return null;
+    }
+}
+
+async function readProfileData(path, signal) {
+    const response = await fetch(`${API_BASE_URL}${path}`, { signal });
+    if (!response.ok) throw new Error('Profile request failed');
+    const data = await response.json();
+    if (!data.success) throw new Error('Profile data unavailable');
+    return data;
+}
+
+function PanelHeading({ icon: Icon, children }) {
+    return <h2 className="mentor-profile__section-title"><span><Icon size={19} aria-hidden="true" /></span>{children}</h2>;
+}
+
+export default function MentorProfile() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [mentor, setMentor] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [isLiveNow, setIsLiveNow] = useState(false);
-    const [sessions, setSessions] = useState([]);
-    const [lectures, setLectures] = useState([]);
+    const [profile, setProfile] = useState(null);
+    const [attempt, setAttempt] = useState(0);
+    const [clock, setClock] = useState(Date.now);
+    const [failedPhoto, setFailedPhoto] = useState(null);
+    const [playingVideo, setPlayingVideo] = useState(null);
+    const [joining, setJoining] = useState(false);
     const { trial, retryTrial } = useMentorTrial(id);
 
-    // --- 1. FETCH DATA (Mentor + Sessions) - SAFE MODE ---
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                if (!id) return;
+        const controller = new AbortController();
+        const path = encodeURIComponent(id);
+        const read = route => readProfileData(route, controller.signal);
+        read(`/mentors/${path}`).then(({ mentor, user }) => {
+            if (!controller.signal.aborted) setProfile(previous => ({
+                ...(previous?.id === id && previous.attempt === attempt ? previous : { id, attempt }),
+                mentor: mentor || user,
+                failed: !mentor && !user,
+            }));
+        }).catch(() => {
+            if (!controller.signal.aborted) setProfile({ id, attempt, failed: true });
+        });
+        read(`/sessions/${path}`).then(({ sessions }) => {
+            if (!controller.signal.aborted) setProfile(previous => ({
+                ...(previous?.id === id && previous.attempt === attempt ? previous : { id, attempt }),
+                sessions: Array.isArray(sessions) ? sessions : [],
+            }));
+        }).catch(() => {
+            if (!controller.signal.aborted) setProfile(previous => ({
+                ...(previous?.id === id && previous.attempt === attempt ? previous : { id, attempt }),
+                scheduleUnavailable: true,
+            }));
+        });
+        read(`/lectures/${path}`).then(({ lectures }) => {
+            if (!controller.signal.aborted) setProfile(previous => ({
+                ...(previous?.id === id && previous.attempt === attempt ? previous : { id, attempt }),
+                lectures: Array.isArray(lectures) ? lectures : [],
+            }));
+        }).catch(() => {});
+        return () => controller.abort();
+    }, [id, attempt]);
 
-                // A. Fetch Mentor Profile
-                const mRes = await fetch(`${API_BASE_URL}/mentors/${id}`);
+    const data = profile?.id === id && profile.attempt === attempt ? profile : null;
+    const mentor = data?.mentor;
+    const sessions = data?.sessions || EMPTY_SESSIONS;
 
-                if (!mRes.ok) {
-                    console.error("Mentor fetch failed with status:", mRes.status);
-                    setLoading(false);
-                    return;
-                }
-
-                const mData = await mRes.json();
-                if (mData.success) setMentor(mData.mentor || mData.user);
-
-                // B. Fetch Real Sessions
-                try {
-                    const sRes = await fetch(`${API_BASE_URL}/sessions/${id}`);
-                    if (sRes.ok) {
-                        const sData = await sRes.json();
-                        if (sData.success && Array.isArray(sData.sessions)) {
-                            const formattedSessions = sData.sessions.map(session => ({
-                                ...session,
-                                startTime: new Date(session.startTime),
-                                endTime: new Date(session.endTime)
-                            }));
-                            setSessions(formattedSessions);
-                        }
-                    } else {
-                        console.warn(`Sessions API endpoint not found (Status: ${sRes.status}). Showing empty schedule.`);
-                        setSessions([]);
-                    }
-
-                    // C. Fetch Lectures
-                    const lRes = await fetch(`${API_BASE_URL}/lectures/${id}`);
-                    if (lRes.ok) {
-                        const lData = await lRes.json();
-                        if (lData.success) setLectures(lData.lectures || []);
-                    }
-
-                } catch (sessionErr) {
-                    console.error("Error parsing session data:", sessionErr);
-                    setSessions([]);
-                }
-
-            } catch (err) {
-                console.error("Global Fetch Error:", err);
-                toast.error("Failed to load profile data");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
-    }, [id]);
-
-    // --- 2. Live Check ---
     useEffect(() => {
-        const checkLiveStatus = () => {
-            if (sessions.length === 0) return;
-            const now = new Date();
-            const foundLiveSession = sessions.find(session => {
-                const start = new Date(session.startTime);
-                const end = new Date(session.endTime);
-                const startBuffer = 15 * 60 * 1000; // Allow joining 15 mins early
-                const endBuffer = 60 * 60 * 1000; // Allow joining up to 60 mins late (overrun)
-                const bufferStart = new Date(start.getTime() - startBuffer);
-                const bufferEnd = new Date(end.getTime() + endBuffer);
-                return now >= bufferStart && now <= bufferEnd;
-            });
-            setIsLiveNow(!!foundLiveSession);
-        };
-        checkLiveStatus();
-        const intervalId = setInterval(checkLiveStatus, 1000);
-        return () => clearInterval(intervalId);
+        if (!sessions.length) return;
+        const timer = setInterval(() => setClock(Date.now()), 15000);
+        return () => clearInterval(timer);
     }, [sessions]);
 
-    useEffect(() => {
-        if (isLiveNow) {
-            toast.success("🔴 Class is LIVE! Join now.", { id: 'live-toast' });
-        }
-    }, [isLiveNow]);
+    const now = Math.max(clock, Date.now());
+    const upcoming = sessions
+        .map(session => ({ ...session, start: new Date(session.startTime), end: new Date(session.endTime) }))
+        .filter(session => Number.isFinite(+session.start) && +session.end >= now - 60 * 60 * 1000)
+        .sort((a, b) => +a.start - +b.start);
+    const joinable = upcoming.find(session => +session.start - 15 * 60 * 1000 <= now && +session.end + 60 * 60 * 1000 >= now);
+    const listedSessions = upcoming.filter(session => +session.end > now || session === joinable);
 
-
-    // --- HANDLERS ---
-    const handleJoinClass = async () => {
+    async function joinClass() {
+        if (joining) return;
         const token = localStorage.getItem('token');
         if (!token) {
-            toast.error("Please login to join the live class!");
             navigate('/login');
             return;
         }
-
-        const loadingToast = toast.loading("Verifying session authorization...");
+        setJoining(true);
         try {
-            const res = await fetch(`${API_BASE_URL}/sessions/join/${mentor._id || mentor.id}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+            const response = await fetch(`${API_BASE_URL}/sessions/join/${encodeURIComponent(id)}`, {
+                headers: { Authorization: `Bearer ${token}` },
             });
-            const data = await res.json();
-            toast.dismiss(loadingToast);
-
-            if (data.success && data.meetingId && data.passcode) {
-                navigate('/session', {
-                    state: {
-                        meetingNumber: data.meetingId,
-                        passWord: data.passcode,
-                        mentorId: mentor._id || mentor.id
-                    }
-                });
-                toast.success("Joining Live Class...");
-            } else {
-                toast.error(data.message || "Failed to retrieve meeting details.");
+            const result = await response.json();
+            if (!response.ok || !result.success || !result.meetingId || !result.passcode) {
+                toast.error(result.message || 'This session is unavailable right now.');
+                return;
             }
-        } catch (err) {
-            toast.dismiss(loadingToast);
-            console.error("Join Class Error:", err);
-            toast.error("Network Error: Could not connect to join session.");
+            navigate('/session', { state: { meetingNumber: result.meetingId, passWord: result.passcode, mentorId: id } });
+        } catch {
+            toast.error('Could not join the session. Try again.');
+        } finally {
+            setJoining(false);
         }
-    };
+    }
 
-    if (loading) return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#080808] pt-28 pb-20">
-            <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-3 gap-8">
-                {/* Left card skeleton */}
-                <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700/50 flex flex-col items-center">
-                    <div className="w-32 h-32 rounded-full bg-slate-200 dark:bg-slate-700 animate-pulse mb-5" />
-                    <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-700 animate-pulse mb-3" />
-                    <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700 animate-pulse mb-8" />
-                    <div className="h-12 w-full rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse mb-3" />
-                    <div className="h-12 w-full rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
-                </div>
-                {/* Right content skeleton */}
-                <div className="lg:col-span-2 space-y-8">
-                    <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700/50 space-y-3">
-                        <div className="h-5 w-32 rounded bg-slate-200 dark:bg-slate-700 animate-pulse mb-2" />
-                        <div className="h-3 w-full rounded bg-slate-200 dark:bg-slate-700 animate-pulse" />
-                        <div className="h-3 w-4/5 rounded bg-slate-200 dark:bg-slate-700 animate-pulse" />
-                    </div>
-                    <div className="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-slate-100 dark:border-slate-700/50 space-y-3">
-                        <div className="h-5 w-40 rounded bg-slate-200 dark:bg-slate-700 animate-pulse mb-2" />
-                        <div className="h-20 w-full rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+    async function copyProfile() {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            toast.success('Profile link copied');
+        } catch {
+            toast.error('Could not copy the link. You can copy it from the address bar.');
+        }
+    }
+
     if (!mentor) return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#080808] flex items-center justify-center p-6">
-            <div className="text-center max-w-md">
-                <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                    <UserIcon size={40} className="text-slate-400" />
-                </div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">Mentor not found</h2>
-                <p className="text-slate-500 dark:text-slate-400 mb-8">This mentor may have removed their profile, or the link isn&apos;t quite right.</p>
-                <div className="flex gap-3 justify-center">
-                    <button onClick={() => navigate('/mentors')} className="btn-primary px-6 py-3 rounded-xl">Browse mentors</button>
-                    <button onClick={() => navigate(-1)} className="btn-secondary px-6 py-3 rounded-xl"><ArrowLeft size={16} /> Go back</button>
-                </div>
+        <div className="mentor-profile">
+            <div className="mentor-profile__wrap">
+                <Link className="mentor-profile__back" to="/mentors"><ArrowLeft size={16} /> All mentors</Link>
+                <section className="mentor-profile__panel mentor-profile__placeholder" role={data?.failed ? 'alert' : 'status'}>
+                    {data?.failed ? <><h1>Profile unavailable</h1><p>Try loading this mentor profile again.</p>
+                        <button className="mentor-profile__secondary" onClick={() => setAttempt(value => value + 1)}>Try again</button></>
+                        : <p>Loading mentor profile…</p>}
+                </section>
             </div>
         </div>
     );
+
+    const name = mentor.username || 'Mentor';
+    const initials = name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('');
+    const mentorId = mentor._id || mentor.id || id;
+    const chatUrl = `/chat/${encodeURIComponent(mentorId)}`;
+    const isMentor = mentor.role === 'mentor';
+    const recordings = (data?.lectures || []).flatMap(lecture => {
+        const video = getYouTubeId(lecture.url);
+        return video ? [{ id: video, title: lecture.title || 'Recorded session' }] : [];
+    });
+    const rating = typeof mentor.averageRating === 'number' && mentor.averageRating > 0 ? mentor.averageRating.toFixed(1) : null;
 
     return (
-        <div className="bg-slate-50 dark:bg-[#080808] min-h-screen relative font-sans transition-colors duration-300">
-
-            {/* Header / Cover */}
-            <div className="h-96 relative bg-mesh-light dark:bg-mesh-hero noise-overlay overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/40 to-transparent dark:from-[#080808] dark:via-[#080808]/40"></div>
-
-                <div className="absolute top-8 left-8 z-30">
-                    <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-slate-700 dark:text-white/80 hover:text-teal-600 dark:hover:text-white transition font-semibold bg-white/40 dark:bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-slate-200 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/20 shadow-sm">
-                        <ArrowLeft size={18} /> {mentor?.role === 'mentor' ? 'Back to Mentors' : 'Back'}
-                    </button>
-                </div>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-40 relative z-10 pb-20">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                    {/* === LEFT SIDEBAR === */}
-                    <div className="lg:col-span-4 flex flex-col">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5 }}
-                            className="bg-white dark:bg-[#111111] rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/60 p-6 border border-slate-150/80 dark:border-slate-800/80 relative overflow-hidden"
-                        >
-                            {/* LIVE Indicator */}
-                            {isLiveNow && (
-                                <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-red-500 to-pink-500 animate-pulse"></div>
-                            )}
-
-                            <div className="flex flex-col items-center text-center">
-                                {/* Image Ring */}
-                                <div className="relative w-40 h-40 mb-5 z-20 cursor-pointer" onClick={isLiveNow ? handleJoinClass : null}>
-                                    <div className={`p-1.5 rounded-full h-full w-full bg-white dark:bg-[#111111] ${isLiveNow ? 'ring-4 ring-red-500 ring-offset-4 ring-offset-white dark:ring-offset-[#111111] animate-pulse' : 'ring-1 ring-slate-100 dark:ring-slate-800 shadow-lg'}`}>
-                                        <img
-                                            src={mentor.image || `https://api.dicebear.com/7.x/initials/svg?seed=${mentor.username}&size=512`}
-                                            alt={mentor.username}
-                                            className="w-full h-full rounded-full object-cover"
-                                        />
-                                    </div>
-                                    {isLiveNow ? (
-                                        <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-red-600 text-white px-3 py-1 rounded-full text-[10px] font-bold border-4 border-white dark:border-[#111111] tracking-widest shadow-lg animate-bounce uppercase">LIVE NOW</div>
-                                    ) : (
-                                        <div className="absolute bottom-2 right-2 bg-teal-500 text-white p-1.5 rounded-full border-4 border-white dark:border-[#111111] shadow-md"><CheckCircle size={16} fill="currentColor" /></div>
-                                    )}
-                                </div>
-
-                                <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white capitalize mb-2">{mentor.username}</h1>
-
-                                <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
-                                    <span className="px-3 py-1 rounded-full bg-teal-50/80 dark:bg-teal-900/20 text-teal-700 dark:text-teal-300 text-xs font-bold border border-teal-100/80 dark:border-teal-900/30 flex items-center gap-1 capitalize">
-                                        <Briefcase size={12} /> {mentor.role || "Mentor"}
-                                    </span>
-                                    {mentor.college && (
-                                        <span className="px-3 py-1 rounded-full bg-cyan-50/80 dark:bg-cyan-900/20 text-cyan-700 dark:text-cyan-300 text-xs font-bold border border-cyan-100/80 dark:border-cyan-900/30 flex items-center gap-1">
-                                            <MapPin size={12} /> {mentor.college?.split(',')[0]}
-                                        </span>
-                                    )}
-                                    {mentor.branch && (
-                                        <span className="px-3 py-1 rounded-full bg-amber-50/80 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-100/80 dark:border-amber-900/30 flex items-center gap-1">
-                                            <BookOpen size={12} /> {mentor.branch}
-                                        </span>
-                                    )}
-                                </div>
-
-                                <div className="w-full space-y-3">
-                                    {isLiveNow ? (
-                                        <button onClick={handleJoinClass} className="w-full bg-red-600 text-white py-4 rounded-xl font-bold hover:bg-red-700 shadow-lg shadow-red-200 flex items-center justify-center gap-2 animate-pulse relative overflow-hidden group">
-                                            <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
-                                            <Radio size={20} className="animate-ping absolute inline-flex opacity-75" />
-                                            <Radio size={20} className="relative inline-flex" /> JOIN LIVE CLASS
-                                        </button>
-                                    ) : (
-                                        <>
-                                            {/* Show Next Session Info if available - Only for Mentors */}
-                                            {mentor.role === 'mentor' && sessions.filter(s => new Date(s.startTime) > new Date()).sort((a, b) => new Date(a.startTime) - new Date(b.startTime))[0] && (
-                                                <div className="w-full bg-slate-50 dark:bg-[#181818] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex flex-col items-center justify-center gap-1 mb-2">
-                                                    <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5">
-                                                        <Calendar size={12} /> Next Session
-                                                    </div>
-                                                    <div className="text-xl font-bold text-slate-800 dark:text-slate-100">
-                                                        {new Date(sessions.filter(s => new Date(s.startTime) > new Date()).sort((a, b) => new Date(a.startTime) - new Date(b.startTime))[0].startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                    </div>
-                                                    <div className="text-sm font-medium text-teal-600 dark:text-teal-400">
-                                                        {new Date(sessions.filter(s => new Date(s.startTime) > new Date()).sort((a, b) => new Date(a.startTime) - new Date(b.startTime))[0].startTime).toLocaleDateString([], { month: 'long', day: 'numeric', weekday: 'short' })}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-                                    <button onClick={() => navigate(`/chat/${mentor._id}`)} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 py-3.5 rounded-xl font-bold hover:border-teal-500 dark:hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-sm">
-                                        <MessageSquare size={18} /> Chat with Mentor
-                                    </button>
-                                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                                        {trial?.limited
-                                            ? trial.remaining === 0
-                                                ? trial.paidRemaining > 0
-                                                    ? `${trial.paidRemaining} mentor message credits left`
-                                                    : 'Message allowance used up. You can still read your conversation.'
-                                                : `${trial.remaining} of 3 free mentor messages left · Up to ${trial.wordLimit} words each`
-                                            : 'Sign in for 3 free mentor messages across all mentors · Up to 200 words each'}
-                                    </p>
-                                    {trial?.limited && !trial.remaining && !trial.paidRemaining && trial.checkoutAvailable && (
-                                        <CreditCheckout feature="mentor-message" onPaid={retryTrial} />
-                                    )}
-                                    <button onClick={() => {
-                                        navigator.clipboard.writeText(window.location.href);
-                                        toast.success("Profile link copied to clipboard!");
-                                    }} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 py-3.5 rounded-xl font-bold hover:border-cyan-500 dark:hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-sm">
-                                        <Share2 size={18} /> Share Profile
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        {/* Quick Stats - Only for Mentors */}
-                        {mentor.role === 'mentor' && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.2, duration: 0.5 }}
-                                className="mt-6 grid grid-cols-2 gap-4"
-                            >
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
-                                    <div className="text-2xl font-extrabold text-teal-600 dark:text-teal-400">{lectures.length}</div>
-                                    <div className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mt-1">Lectures</div>
-                                </div>
-                                <div className="bg-white dark:bg-[#111111] p-4 rounded-2xl border border-slate-150/80 dark:border-slate-800/80 shadow-sm text-center flex flex-col justify-center items-center">
-                                    <div className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">4.9</div>
-                                    <div className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider mt-1">Rating</div>
-                                </div>
-                            </motion.div>
-                        )}
+        <div className="mentor-profile">
+            <div className="mentor-profile__wrap">
+                <Link className="mentor-profile__back" to="/mentors"><ArrowLeft size={16} aria-hidden="true" /> All mentors</Link>
+                <header className="mentor-profile__hero">
+                    <div className="mentor-profile__avatar">
+                        {mentor.image && failedPhoto !== mentor.image
+                            ? <img src={mentor.image} alt={name} onError={() => setFailedPhoto(mentor.image)} />
+                            : <span aria-hidden="true">{initials}</span>}
                     </div>
+                    <div className="mentor-profile__identity">
+                        {isMentor && <p className="mentor-profile__eyebrow">NaviGreat mentor</p>}
+                        <h1>{name}</h1>
+                        {mentor.college && <p className="mentor-profile__college"><GraduationCap size={19} aria-hidden="true" />{mentor.college}</p>}
+                        <div className="mentor-profile__tags">
+                            {mentor.branch && <span><BookOpen size={14} aria-hidden="true" />{mentor.branch}</span>}
+                            {mentor.isVerified && isMentor && <span><CircleCheck size={14} aria-hidden="true" />Verified mentor</span>}
+                            {rating && <span aria-label={`Rating ${rating} out of five`}>★ {rating}</span>}
+                        </div>
+                    </div>
+                    <button type="button" className="mentor-profile__share" aria-label="Copy profile link" onClick={copyProfile}><Share2 size={17} aria-hidden="true" /><span>Share</span></button>
+                </header>
 
-                    {/* === RIGHT CONTENT === */}
-                    <div className="lg:col-span-8">
-                        {/* Live Banner Mobile */}
-                        {isLiveNow && (
-                            <div className="bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl p-1 mb-6 shadow-xl shadow-red-200 animate-in slide-in-from-top-4 duration-500 lg:hidden">
-                                <div className="bg-white dark:bg-[#181818] rounded-xl p-4 flex flex-row items-center justify-between gap-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="bg-red-50 dark:bg-red-900/30 p-2.5 rounded-full text-red-600 dark:text-red-400 animate-pulse"><Video size={20} /></div>
-                                        <div><h3 className="font-bold text-gray-900 dark:text-white text-sm">Live Session Active!</h3></div>
-                                    </div>
-                                    <button onClick={handleJoinClass} className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md">Join</button>
-                                </div>
-                            </div>
-                        )}
+                <div className="mentor-profile__grid">
+                    <aside className="mentor-profile__panel mentor-profile__connect" aria-label="Contact mentor">
+                        <PanelHeading icon={MessageCircle}>Connect with {name.split(' ')[0]}</PanelHeading>
+                        {isMentor && <p>Share your goal and a specific question to start the conversation.</p>}
+                        {joinable && <button type="button" className="mentor-profile__primary mentor-profile__live" disabled={joining} onClick={joinClass}>
+                            <Radio size={17} aria-hidden="true" />{joining ? 'Joining…' : 'Join live session'}<ArrowRight size={16} aria-hidden="true" />
+                        </button>}
+                        <Link className={joinable ? 'mentor-profile__secondary' : 'mentor-profile__primary'} to={chatUrl}>
+                            <MessageCircle size={17} aria-hidden="true" />{trial?.limited && !trial.remaining && !trial.paidRemaining ? 'Open conversation' : isMentor ? 'Chat with mentor' : 'Open chat'}<ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                        {isMentor && <div className="mentor-profile__allowance">
+                            {trial?.failed ? <><p>Could not load message allowance.</p><button className="mentor-profile__inline" onClick={retryTrial}>Retry</button></>
+                                : trial?.limited ? <>
+                                    <p role="status"><strong>{trial.remaining > 0 ? `${trial.remaining} of 3 free mentor messages left`
+                                        : trial.paidRemaining > 0 ? `${trial.paidRemaining} mentor message credits left`
+                                            : 'Message allowance used up'}</strong></p>
+                                    {trial.remaining > 0 && <div className="mentor-profile__meter" aria-hidden="true">
+                                        {[1, 2, 3].map(number => <span key={number} data-available={number <= trial.remaining} />)}
+                                    </div>}
+                                    <p>{trial.remaining > 0 || trial.paidRemaining > 0 ? `Up to ${trial.wordLimit} words per message` : 'You can still read your conversation.'}</p>
+                                    {!trial.remaining && !trial.paidRemaining && trial.checkoutAvailable && <CreditCheckout feature="mentor-message" onPaid={retryTrial} />}
+                                </> : <p role="status">Checking message allowance…</p>}
+                        </div>}
+                    </aside>
 
-                        <motion.div
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.5 }}
-                            className="bg-white dark:bg-[#111111] rounded-3xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden min-h-[600px]"
-                        >
-                            <div className="p-8">
-                                <div className="flex flex-col space-y-8">
-
-                                    {/* About Section */}
+                    <div className="mentor-profile__content">
+                        <section className="mentor-profile__panel">
+                            <PanelHeading icon={GraduationCap}>About {name.split(' ')[0]}</PanelHeading>
+                            <p className="mentor-profile__bio">{mentor.about?.trim() || 'This profile does not have a bio yet.'}</p>
+                            {isMentor && <div className="mentor-profile__starter">
+                                <Check size={18} aria-hidden="true" />
+                                <div><strong>Start with one question</strong><p>Ask about choosing a branch, preparing for interviews, or finding internships.</p></div>
+                            </div>}
+                        </section>
+                        <section className="mentor-profile__panel">
+                            <PanelHeading icon={CalendarDays}>Upcoming sessions</PanelHeading>
+                            {listedSessions.length ? <ul className="mentor-profile__sessions">
+                                {listedSessions.map(session => (
+                                    <li key={session._id || session.id || `${+session.start}-${session.title}`}>
+                                        <div className="mentor-profile__date"><span>{session.start.toLocaleDateString(undefined, { month: 'short' })}</span><strong>{session.start.getDate()}</strong></div>
+                                        <div><strong>{session.title || 'Mentor session'}</strong><p><Clock3 size={14} aria-hidden="true" />
+                                            <time dateTime={session.start.toISOString()}>{session.start.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</time></p></div>
+                                        {session === joinable && <button className="mentor-profile__inline" disabled={joining} onClick={joinClass}>Join session</button>}
+                                    </li>
+                                ))}
+                            </ul> : <div className="mentor-profile__empty">
+                                <CalendarDays size={20} aria-hidden="true" />
+                                <div><strong>{data.scheduleUnavailable ? 'Schedule temporarily unavailable'
+                                    : !data.sessions ? 'Checking schedule…' : 'No public sessions scheduled'}</strong>
+                                    {data.sessions && isMentor && <p>Ask in chat if you want to discuss availability.</p>}</div>
+                                {data.sessions && isMentor && <Link className="mentor-profile__inline" to={chatUrl}>Ask about a session <ArrowUpRight size={14} aria-hidden="true" /></Link>}
+                            </div>}
+                        </section>
+                        {recordings.length > 0 && <section className="mentor-profile__panel">
+                            <PanelHeading icon={Video}>Recorded sessions</PanelHeading>
+                            <ul className="mentor-profile__recordings">
+                                {recordings.map((recording, index) => <li key={`${recording.id}-${index}`}>
                                     <div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                            <div className="p-2 bg-teal-50 dark:bg-teal-900/20 rounded-lg text-teal-600 dark:text-teal-400"><UserIcon size={20} /></div>
-                                            About Me
-                                        </h3>
-                                        <div className="bg-slate-50/50 dark:bg-[#181818]/30 p-6 rounded-2xl border border-slate-150/80 dark:border-slate-800/80">
-                                            <p className="text-slate-600 dark:text-slate-300 leading-8 text-lg whitespace-pre-wrap font-medium">
-                                                {mentor.about || "No bio added yet."}
-                                            </p>
-                                        </div>
+                                        <button className="mentor-profile__inline" type="button" aria-expanded={playingVideo === recording.id}
+                                            onClick={() => setPlayingVideo(playingVideo === recording.id ? null : recording.id)}>
+                                            <Video size={18} aria-hidden="true" />{recording.title}
+                                        </button>
+                                        <a className="mentor-profile__inline" href={`https://www.youtube.com/watch?v=${recording.id}`} target="_blank" rel="noreferrer">
+                                            YouTube <ArrowUpRight size={14} aria-hidden="true" />
+                                        </a>
                                     </div>
-
-                                    {/* What you'll get — only for mentors */}
-                                    {mentor.role === 'mentor' && (
-                                        <div>
-                                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                                <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400"><Zap size={20} /></div>
-                                                What you&apos;ll get
-                                            </h3>
-                                            <div className="grid sm:grid-cols-2 gap-4">
-                                                {[
-                                                    { icon: <Video size={18} />, title: 'A private 1-on-1 session', desc: 'Live video call, focused entirely on you.' },
-                                                    { icon: <Zap size={18} />, title: 'A personalised action plan', desc: 'Concrete next steps for your goal.' },
-                                                    { icon: <MessageSquare size={18} />, title: 'Ask anything', desc: 'Placements, GATE, internships, higher studies.' },
-                                                    { icon: <CheckCircle size={18} />, title: 'Plan a session', desc: 'Discuss availability directly with your mentor.' },
-                                                ].map((item, i) => (
-                                                    <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50/50 dark:bg-[#181818]/30 border border-slate-150/80 dark:border-slate-800/80">
-                                                        <div className="mt-0.5 p-2 rounded-lg bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex-shrink-0">{item.icon}</div>
-                                                        <div>
-                                                            <p className="font-bold text-slate-800 dark:text-slate-100 text-sm">{item.title}</p>
-                                                            <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5 leading-relaxed">{item.desc}</p>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Schedule Section */}
-                                    <div>
-                                        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                            <div className="p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded-lg text-cyan-600 dark:text-cyan-400"><Calendar size={20} /></div>
-                                            Upcoming Schedule
-                                        </h3>
-
-                                        <div className="relative">
-                                            {/* Timeline Line */}
-                                            <div className="absolute left-4 top-4 bottom-4 w-0.5 bg-slate-150 dark:bg-slate-800"></div>
-
-                                            {sessions.filter(s => new Date(s.endTime) > new Date()).length === 0 ? (
-                                                <div className="text-center py-12 px-6 bg-slate-50 dark:bg-[#181818]/20 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                                                    <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#111111] border border-slate-150 dark:border-slate-800 flex items-center justify-center mx-auto mb-4 text-cyan-500">
-                                                        <Calendar size={26} />
-                                                    </div>
-                                                    <p className="text-slate-600 dark:text-slate-300 font-bold mb-1">No public sessions scheduled</p>
-                                                    <p className="text-slate-400 dark:text-slate-500 text-sm mb-5 max-w-xs mx-auto">Message your mentor to ask about upcoming sessions.</p>
-                                                    {mentor.role === 'mentor' && !isLiveNow && (
-                                                        <button onClick={() => navigate(`/chat/${mentor._id}`)} className="btn-primary px-6 py-3 rounded-xl text-sm">
-                                                            <MessageSquare size={16} /> Ask about a session
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="space-y-4">
-                                                    {sessions.filter(s => new Date(s.endTime) > new Date()).map((session) => {
-                                                        const now = new Date();
-                                                        const start = new Date(session.startTime);
-                                                        const end = new Date(session.endTime);
-                                                        const timeString = start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                                                        const dateString = start.toLocaleDateString([], { month: 'short', day: 'numeric' });
-
-                                                        const startBuffer = 5 * 60 * 1000;
-                                                        const endBuffer = 10 * 60 * 1000;
-                                                        const isSessionLive = now >= new Date(start.getTime() - startBuffer) && now <= new Date(end.getTime() + endBuffer);
-
-                                                        return (
-                                                            <div key={session._id || session.id} className={`relative pl-12 transition-all hover:pl-14 duration-300 group`}>
-                                                                {/* Timeline Dot */}
-                                                                <div className={`absolute left-[11px] top-6 w-3 h-3 rounded-full border-2 border-white dark:border-[#111111] shadow-sm z-10 ${isSessionLive ? 'bg-red-500 animate-pulse ring-4 ring-red-100 dark:ring-red-950' : 'bg-teal-500 dark:bg-teal-400'}`}></div>
-
-                                                                <div className={`bg-white dark:bg-[#181818]/40 p-5 rounded-2xl border ${isSessionLive ? 'border-red-200 dark:border-red-900/50 shadow-red-100 dark:shadow-red-900/20 ring-1 ring-red-100 dark:ring-red-900/30' : 'border-slate-150/80 dark:border-slate-800/85 hover:border-teal-300 dark:hover:border-teal-800'} shadow-sm transition-all group-hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-                                                                    <div>
-                                                                        <h4 className="font-bold text-slate-800 dark:text-[#e2e8f0] text-lg mb-1">{session.title}</h4>
-                                                                        <div className="flex items-center gap-3 text-sm">
-                                                                            <span className={`font-bold ${isSessionLive ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-[#8696a0]'}`}>
-                                                                                {isSessionLive ? '🔴 HAPPENING NOW' : dateString}
-                                                                            </span>
-                                                                            {!isSessionLive && <span className="w-1 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></span>}
-                                                                            {!isSessionLive && <span className="text-slate-400 dark:text-slate-500 font-medium">{timeString}</span>}
-                                                                        </div>
-                                                                    </div>
-                                                                    {isSessionLive && (
-                                                                        <button onClick={handleJoinClass} className="bg-red-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-red-700 shadow-lg shadow-red-200 transition whitespace-nowrap">
-                                                                            Join Now
-                                                                        </button>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Lectures Section */}
-                                    {lectures.length > 0 && (
-                                        <div>
-                                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                                <div className="p-2 bg-orange-50 dark:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400"><Video size={20} /></div>
-                                                Recorded Sessions
-                                            </h3>
-                                            <div className="grid md:grid-cols-2 gap-6">
-                                                {lectures.map((lecture) => {
-                                                    const videoId = getYouTubeID(lecture.url);
-                                                    return (
-                                                        <div key={lecture._id} className="bg-white dark:bg-[#181818]/40 rounded-2xl shadow-sm border border-slate-150/80 dark:border-slate-800/80 overflow-hidden group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                                                            {videoId ? (
-                                                                <div className="relative aspect-video bg-black/5 group-hover:bg-black/0 transition">
-                                                                    <iframe
-                                                                        width="100%"
-                                                                        height="100%"
-                                                                        src={`https://www.youtube.com/embed/${videoId}`}
-                                                                        title={lecture.title}
-                                                                        frameBorder="0"
-                                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                                        allowFullScreen
-                                                                        className="absolute inset-0 pointer-events-none group-hover:pointer-events-auto"
-                                                                    ></iframe>
-                                                                </div>
-                                                            ) : (
-                                                                <div className="h-40 bg-slate-50 dark:bg-[#181818]/20 flex items-center justify-center text-slate-400 font-medium">
-                                                                    Video Unavailable
-                                                                </div>
-                                                            )}
-                                                            <div className="p-4">
-                                                                <h4 className="font-bold text-slate-800 dark:text-[#e2e8f0] leading-snug line-clamp-2 mb-3 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">{lecture.title}</h4>
-                                                                <a href={lecture.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 uppercase tracking-wide transition">
-                                                                    <ExternalLink size={12} /> Watch on YouTube
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                </div>
-                            </div>
-                        </motion.div>
+                                    {playingVideo === recording.id && <iframe src={`https://www.youtube-nocookie.com/embed/${recording.id}`}
+                                        title={recording.title} allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />}
+                                </li>)}
+                            </ul>
+                        </section>}
                     </div>
                 </div>
             </div>
         </div>
     );
-};
-
-export default MentorProfile;
+}

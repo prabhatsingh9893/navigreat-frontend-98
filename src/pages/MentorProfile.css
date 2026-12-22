@@ -1,0 +1,105 @@
+.mentor-profile {
+    --mp-bg: #080b0a;
+    --mp-panel: #111614;
+    --mp-border: #26332e;
+    --mp-text: #f2f7f4;
+    --mp-muted: #abbcb4;
+    --mp-mint: #7ce8c1;
+    --mp-radius: 22px;
+    color: var(--mp-text);
+    background: radial-gradient(ellipse at 46% 0%, #14241d 0%, transparent 37rem), var(--mp-bg);
+    min-height: 75vh;
+    padding: 80px 0 clamp(60px, 8vw, 98px);
+}
+.mentor-profile__wrap { width: min(1170px, calc(100% - 48px)); margin-inline: auto; }
+.mentor-profile a, .mentor-profile button { -webkit-tap-highlight-color: transparent; }
+.mentor-profile a:focus-visible, .mentor-profile button:focus-visible { outline: 2px solid var(--mp-mint); outline-offset: 4px; }
+.mentor-profile__back {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+    margin-bottom: 17px; color: var(--mp-muted); font-size: .875rem; font-weight: 650;
+}
+.mentor-profile__back:hover, .mentor-profile__inline:hover { color: white; }
+.mentor-profile__hero {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+    gap: clamp(20px, 4vw, 47px); padding: clamp(24px, 4.4vw, 55px); margin-bottom: 22px;
+    border: 1px solid #315044; border-radius: 28px;
+    background: radial-gradient(ellipse at 0% 11%, #214f3d 0%, transparent 61%), linear-gradient(120deg, #101f19, #0d1512 72%);
+}
+.mentor-profile__hero::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 0 0 51%; pointer-events: none; opacity: .35;
+    background: repeating-radial-gradient(ellipse at 92% 90%, transparent 0 19px, #426d5c 20px 21px);
+    mask-image: linear-gradient(110deg, transparent 1%, #000 75%);
+}
+.mentor-profile__avatar {
+    flex: 0 0 auto; display: grid; place-items: center; overflow: hidden;
+    width: clamp(105px, 16vw, 184px); aspect-ratio: 1; border-radius: 28%;
+    border: 1px solid #6ca38c; padding: 5px; background: #1f3a30; color: var(--mp-mint);
+    box-shadow: 0 14px 40px #0005; font-size: clamp(2rem, 5vw, 4rem); font-weight: 750;
+}
+.mentor-profile__avatar img { display: block; width: 100%; height: 100%; border-radius: 27%; object-fit: cover; }
+.mentor-profile__identity { min-width: 0; position: relative; }
+.mentor-profile__eyebrow { color: var(--mp-mint); font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+.mentor-profile__hero h1 { color: var(--mp-text); overflow-wrap: anywhere; font-size: clamp(2.1rem, 4.9vw, 4rem); line-height: 1.06; letter-spacing: -.045em; font-weight: 780; text-transform: capitalize; margin: 0 0 14px; }
+.mentor-profile__college { display: flex; gap: 9px; align-items: start; color: #c8d9d1; margin: 0; overflow-wrap: anywhere; font-size: clamp(.92rem, 1.6vw, 1.08rem); }
+.mentor-profile__college svg { flex: 0 0 auto; margin-top: 2px; color: var(--mp-mint); }
+.mentor-profile__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.mentor-profile__tags > span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #4a695b; padding: 6px 11px; border-radius: 99px; color: #d0eadf; background: #10251d; font-size: .76rem; font-weight: 650; overflow-wrap: anywhere; max-width: 100%; }
+.mentor-profile__tags svg { flex: 0 0 auto; color: var(--mp-mint); }
+.mentor-profile__share { position: absolute; top: 19px; right: 19px; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid #446154; background: #12251e; color: var(--mp-text); font-size: .825rem; font-weight: 700; }
+.mentor-profile__share:hover, .mentor-profile__secondary:hover { background: #21382e; }
+.mentor-profile__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 350px); align-items: start; gap: 22px; }
+.mentor-profile__content { grid-column: 1; grid-row: 1; display: grid; min-width: 0; gap: 20px; }
+.mentor-profile__panel { min-width: 0; border-radius: var(--mp-radius); border: 1px solid var(--mp-border); background: var(--mp-panel); padding: clamp(20px, 3vw, 31px); }
+.mentor-profile__section-title { display: flex; align-items: center; gap: 11px; color: var(--mp-text); font-size: clamp(1.15rem, 2vw, 1.38rem); line-height: 1.25; font-weight: 750; letter-spacing: -.02em; margin: 0 0 17px; }
+.mentor-profile__section-title > span { flex: 0 0 auto; color: var(--mp-mint); background: #1c3229; border-radius: 10px; padding: 8px; }
+.mentor-profile__connect { grid-column: 2; grid-row: 1; border-color: #355448; background: linear-gradient(154deg, #16251f, #111614 65%); }
+.mentor-profile__connect > p, .mentor-profile__bio { line-height: 1.65; color: var(--mp-muted); margin: 0 0 17px; }
+.mentor-profile__bio { color: #d6e2dc; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mentor-profile__primary, .mentor-profile__secondary { display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 12px; padding: 11px 13px; min-height: 46px; width: 100%; font-weight: 750; font-size: .91rem; }
+.mentor-profile__primary { color: #092019; background: var(--mp-mint); }
+.mentor-profile__primary:hover { color: #092019; background: #a5f2d7; }
+.mentor-profile__primary svg:last-child, .mentor-profile__secondary svg:last-child { margin-left: auto; }
+.mentor-profile__live { margin-bottom: 9px; background: #ffe0dd; color: #611f19; }
+.mentor-profile__live:hover { background: #ffefed; color: #611f19; }
+.mentor-profile__secondary { color: var(--mp-text); border: 1px solid #446154; }
+.mentor-profile__allowance { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--mp-border); color: var(--mp-muted); font-size: .82rem; line-height: 1.55; }
+.mentor-profile__allowance strong { color: #dbede4; font-weight: 700; }
+.mentor-profile__meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
+.mentor-profile__meter span { height: 4px; border-radius: 4px; background: #2b3c34; }
+.mentor-profile__meter span[data-available="true"] { background: var(--mp-mint); }
+.mentor-profile__starter, .mentor-profile__empty { display: flex; align-items: start; gap: 12px; padding: 15px; border: 1px solid var(--mp-border); border-radius: 14px; background: #0b1210; }
+.mentor-profile__starter > svg, .mentor-profile__empty > svg { color: var(--mp-mint); flex: 0 0 auto; margin-top: 2px; }
+.mentor-profile__starter strong, .mentor-profile__empty strong { color: var(--mp-text); font-size: .92rem; font-weight: 720; }
+.mentor-profile__starter p, .mentor-profile__empty p { color: var(--mp-muted); font-size: .86rem; line-height: 1.5; margin-top: 2px; }
+.mentor-profile__inline { display: inline-flex; gap: 5px; align-items: center; color: var(--mp-mint); font-size: .82rem; font-weight: 720; }
+.mentor-profile__empty .mentor-profile__inline { margin: auto 0 auto auto; flex-shrink: 0; }
+.mentor-profile__sessions, .mentor-profile__recordings { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.mentor-profile__sessions li, .mentor-profile__recordings li > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--mp-border); border-radius: 12px; }
+.mentor-profile__sessions li { justify-content: start; }
+.mentor-profile__sessions li > div:nth-child(2), .mentor-profile__recordings button { overflow-wrap: anywhere; min-width: 0; }
+.mentor-profile__sessions li p { display: flex; gap: 6px; align-items: center; color: var(--mp-muted); font-size: .8rem; margin-top: 3px; }
+.mentor-profile__sessions li button, .mentor-profile__recordings a svg:last-child { margin-left: auto; }
+.mentor-profile__date { flex: 0 0 45px; border-radius: 8px; background: #1d3228; color: var(--mp-mint); display: grid; place-items: center; line-height: 1.15; padding: 5px; }
+.mentor-profile__date span { font-size: .67rem; text-transform: uppercase; }
+.mentor-profile__date strong { font-size: 1.1rem; }
+.mentor-profile__recordings svg { color: var(--mp-mint); flex: 0 0 auto; }
+.mentor-profile__recordings iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; margin-top: 8px; }
+.mentor-profile__placeholder { min-height: 185px; display: grid; align-content: center; gap: 12px; }
+.mentor-profile__placeholder h1 { font-size: 1.5rem; font-weight: 750; }
+.mentor-profile__placeholder .mentor-profile__secondary { width: fit-content; }
+@media (max-width: 740px) {
+    .mentor-profile__wrap { width: calc(100% - 28px); }
+    .mentor-profile__grid { display: flex; flex-direction: column; gap: 14px; }
+    .mentor-profile__content, .mentor-profile__connect { width: 100%; }
+    .mentor-profile__content { gap: 14px; }
+    .mentor-profile__hero { margin-bottom: 14px; }
+}
+@media (max-width: 460px) {
+    .mentor-profile__hero { align-items: start; flex-direction: column; gap: 14px; border-radius: 22px; }
+    .mentor-profile__hero h1 { margin-bottom: 9px; }
+    .mentor-profile__eyebrow { margin-bottom: 6px; }
+    .mentor-profile__tags { margin-top: 11px; }
+    .mentor-profile__empty { flex-wrap: wrap; }
+    .mentor-profile__empty > div { flex: 1 1 calc(100% - 35px); }
+    .mentor-profile__empty .mentor-profile__inline { margin: 0 0 0 32px; }
+}
