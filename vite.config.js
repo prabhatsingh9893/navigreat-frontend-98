@@ -42,12 +42,12 @@ export default defineConfig(() => ({
     proxy: {
       '/api/navimatch': 'http://127.0.0.1:5088',
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'http://127.0.0.1:5000',
         changeOrigin: true,
         secure: false,
       },
       '/socket.io': {
-        target: 'http://localhost:5000', // Forward socket connections to backend
+        target: 'http://127.0.0.1:5000', // Forward socket connections to backend
         changeOrigin: true,
         secure: false,
         ws: true,

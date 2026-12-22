@@ -4,6 +4,7 @@ import {smartMatch} from './smartMatch'
 import {analyze,readResume,options} from './match'
 import './NaviMatch.css'
 import {API_BASE_URL} from '../config'
+import ResumeReportTrial from './ResumeReportTrial'
 
 export default function NaviMatch(){
  const [feed,setFeed]=useState(null),[refresh,setRefresh]=useState(0)
@@ -83,9 +84,9 @@ export default function NaviMatch(){
    finally{setBusy(false)}
  }
  return <section className="nm"><div className="nm-wrap">
-   <div className="nm-brand"><Sparkles size={18}/> NaviMatch AI <small>FREE</small></div>
+   <div className="nm-brand"><Sparkles size={18}/> NaviMatch AI</div>
    <h1>Find your <em>internship.</em></h1>
-   <p>Use your resume to put relevant openings first. No account needed.</p>
+   <p>Search internships and match your skills for free. Sign in to save detailed reports.</p>
    <div className="nm-grid"><aside>
      <div className="nm-box">
        <h2>Your skills</h2>
@@ -100,6 +101,7 @@ export default function NaviMatch(){
        <label>Graduation year (optional)<select value={year} onChange={e=>setYear(e.target.value)}><option value="">Any year</option>{Array.from({length:8},(_,i)=>new Date().getFullYear()-2+i).map(y=><option key={y}>{y}</option>)}</select></label>
        <label>Target role<select value={focus} onChange={e=>setFocus(e.target.value)}><option value="">All roles · best matches first</option>{options.map(x=><option key={x}>{x}</option>)}</select></label>
      </div>
+     <ResumeReportTrial role={role} skills={skills} gaps={profile.find(item=>item.name===role)?.gaps||[]} openings={results}/>
      <div className="nm-box"><h2>More searches</h2><p>{topic||'All roles'} · {area}. Optional external searches. Internshala opens via Google.</p>
        {links.map(([label,url])=><a className="nm-link" key={label} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={17}/></a>)}
      </div>

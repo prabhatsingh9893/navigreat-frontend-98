@@ -125,7 +125,8 @@
   "git": {
     "deploymentEnabled": {
       "main": true,
-      "gh-pages": false
+      "gh-pages": false,
+      "feature/trial-credit-checkout": false
     }
   },
   "trailingSlash": false

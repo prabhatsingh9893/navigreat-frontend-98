@@ -5,6 +5,9 @@ import { io } from "socket.io-client";
 import { Send, User as UserIcon, MessageSquare, ArrowLeft, Mic, StopCircle, Check, CheckCheck, Clock, RotateCw, AlertCircle, Search } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 import toast from 'react-hot-toast';
+import MentorTrialNote from '../components/MentorTrialNote';
+import CreditCheckout from '../components/CreditCheckout';
+import { useMentorTrial } from './useMentorTrial';
 
 // Map a saved message's flags to a UI status (sent → delivered → read)
 const statusFromMsg = (m) => (m.read ? 'read' : m.delivered ? 'delivered' : 'sent');
@@ -13,7 +16,8 @@ const newTempId = () => `temp-${Date.now()}-${Math.random().toString(36).slice(2
 // Initialize Socket
 const SOCKET_URL = API_BASE_URL.replace('/api', '');
 const socket = io(SOCKET_URL, {
-    autoConnect: true,
+    autoConnect: false,
+    auth: callback => callback({ token: localStorage.getItem('token') }),
     reconnection: true,
     reconnectionDelay: 3000,
     transports: ["websocket", "polling"]
@@ -24,6 +28,12 @@ const ChatPage = () => {
     const navigate = useNavigate();
 
     const [newMessage, setNewMessage] = useState("");
+    const { trial, retryTrial, updateRemaining } = useMentorTrial(targetUserId);
+    const [sendFailure, setSendFailure] = useState(null);
+    const wordCount = newMessage.trim() ? newMessage.trim().split(/\s+/u).length : 0;
+    const tooLong = trial?.limited && (wordCount > trial.wordLimit || newMessage.trim().length > 3000);
+    const creditsAvailable = (trial?.remaining || 0) + (trial?.paidRemaining || 0);
+    const canCompose = trial && !trial.failed && (!trial.limited || creditsAvailable > 0);
     const [currentUser] = useState(() => {
         const userData = localStorage.getItem('userData');
         try {
@@ -194,6 +204,7 @@ const ChatPage = () => {
                 return newSet;
             });
         });
+        if (!socket.connected) socket.connect();
 
         if (!cache.contacts || Date.now() - cache.updated > 10000) fetchContacts();
         else { setContactList(prev => prev.map(c => c._id === targetUserId ? { ...c, unreadCount: 0 } : c)); setContactsState('ready'); }
@@ -204,6 +215,7 @@ const ChatPage = () => {
             socket.off("get_online_users");
             socket.off("user_online");
             socket.off("user_offline");
+            socket.disconnect();
         };
     }, [navigate, currentUser]);
 
@@ -388,14 +400,15 @@ const ChatPage = () => {
             return;
         }
         socket.timeout(12000).emit("send_message", {
-            sender: msg.sender,
             receiver: msg.receiver,
             content: msg.content,
             messageType: msg.messageType,
             audioUrl: msg.audioUrl,
             tempId: msg.tempId,
         }, (err, res) => {
+            updateRemaining(res);
             if (err || !res || !res.success) {
+                setSendFailure({ target: msg.receiver, text: res?.error || 'Message was not confirmed. Retry from the message bubble.' });
                 setMessages(prev => prev.map(m => m.tempId === msg.tempId ? { ...m, status: 'failed' } : m));
             } else {
                 setMessages(prev => prev.map(m => m.tempId === msg.tempId
@@ -407,7 +420,8 @@ const ChatPage = () => {
 
     // Add an optimistic bubble immediately, then send it.
     const dispatchMessage = ({ content, messageType = 'text', audioUrl = '' }) => {
-        if (!targetUserId) return;
+        if (!targetUserId || !canCompose || (trial.limited && messageType !== 'text')) return;
+        setSendFailure(null);
         const myId = currentUser._id || currentUser.id;
         const optimistic = {
             _id: newTempId(),
@@ -436,7 +450,7 @@ const ChatPage = () => {
 
     const sendMessage = () => {
         const text = newMessage.trim();
-        if (!text || !targetUserId) return;
+        if (!text || !targetUserId || !canCompose || tooLong) return;
         socket.emit("stop_typing", targetUserId);
         if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
         dispatchMessage({ content: text });
@@ -699,9 +713,20 @@ const ChatPage = () => {
 
                     {/* Input Area */}
                     <div className="p-4 bg-white dark:bg-[#080808] border-t border-slate-150 dark:border-slate-800/80 z-10 shadow-lg shadow-black/5">
+                        <div className="max-w-5xl mx-auto mb-2">
+                            {trial?.limited && <MentorTrialNote remaining={trial.remaining} paidRemaining={trial.paidRemaining} wordCount={wordCount} limit={trial.wordLimit}
+                                error={tooLong ? 'Keep this message within 200 words and 3,000 characters.' : ''} />}
+                            {trial?.limited && !creditsAvailable && trial.checkoutAvailable && (
+                                <CreditCheckout feature="mentor-message" onPaid={() => { setSendFailure(null); retryTrial(); }} />
+                            )}
+                            {!trial && <p role="status">Checking messaging availability…</p>}
+                            {trial?.failed && <button type="button" onClick={retryTrial}>Could not check message allowance. Retry</button>}
+                            {sendFailure?.target === targetUserId && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{sendFailure.text}</p>}
+                        </div>
                         <div className="flex gap-3 items-center max-w-5xl mx-auto w-full">
                             <input
                                 type="text"
+                                aria-label="Message"
                                 value={newMessage}
                                 onChange={(e) => {
                                     setNewMessage(e.target.value);
@@ -711,21 +736,23 @@ const ChatPage = () => {
                                 }}
                                 onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
                                 placeholder={isRecording ? "Recording audio..." : "Type your message..."}
-                                disabled={isRecording}
+                                disabled={isRecording || !canCompose}
                                 className={`flex-1 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5 focus:outline-none focus:ring-2 focus:ring-teal-500/80 focus:border-transparent bg-slate-50 dark:bg-[#181818] text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 transition-all font-medium ${
                                     isRecording ? 'opacity-50 cursor-not-allowed bg-red-50 dark:bg-red-900/10' : ''
                                 }`}
                             />
                             <button
+                                type="button"
+                                disabled={!canCompose || tooLong || (trial?.limited && !newMessage.trim())}
                                 onClick={newMessage.trim() ? sendMessage : (isRecording ? stopRecording : startRecording)}
                                 className={`${
                                     isRecording 
                                         ? 'bg-red-500 hover:bg-red-600 animate-pulse' 
                                         : 'bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 hover:shadow-lg hover:shadow-teal-500/15'
                                 } text-white p-3.5 rounded-2xl transition duration-200 active:scale-95 flex items-center justify-center shadow-md`}
-                                title={newMessage.trim() ? "Send message" : (isRecording ? "Stop recording" : "Record voice message")}
+                                title={trial?.limited || newMessage.trim() ? "Send message" : (isRecording ? "Stop recording" : "Record voice message")}
                             >
-                                {newMessage.trim() ? <Send size={18} /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
+                                {trial?.limited || newMessage.trim() ? <Send size={18} /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
                             </button>
                         </div>
                     </div>

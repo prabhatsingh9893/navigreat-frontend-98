@@ -8,6 +8,8 @@ import {
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
+import { useMentorTrial } from './useMentorTrial';
+import CreditCheckout from '../components/CreditCheckout';
 
 const getYouTubeID = (url) => {
     if (!url) return null;
@@ -24,6 +26,7 @@ const MentorProfile = () => {
     const [isLiveNow, setIsLiveNow] = useState(false);
     const [sessions, setSessions] = useState([]);
     const [lectures, setLectures] = useState([]);
+    const { trial, retryTrial } = useMentorTrial(id);
 
     // --- 1. FETCH DATA (Mentor + Sessions) - SAFE MODE ---
     useEffect(() => {
@@ -282,6 +285,18 @@ const MentorProfile = () => {
                                     <button onClick={() => navigate(`/chat/${mentor._id}`)} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 py-3.5 rounded-xl font-bold hover:border-teal-500 dark:hover:border-teal-500 hover:text-teal-600 dark:hover:text-teal-400 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 shadow-sm">
                                         <MessageSquare size={18} /> Chat with Mentor
                                     </button>
+                                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                                        {trial?.limited
+                                            ? trial.remaining === 0
+                                                ? trial.paidRemaining > 0
+                                                    ? `${trial.paidRemaining} mentor message credits left`
+                                                    : 'Message allowance used up. You can still read your conversation.'
+                                                : `${trial.remaining} of 3 free mentor messages left · Up to ${trial.wordLimit} words each`
+                                            : 'Sign in for 3 free mentor messages across all mentors · Up to 200 words each'}
+                                    </p>
+                                    {trial?.limited && !trial.remaining && !trial.paidRemaining && trial.checkoutAvailable && (
+                                        <CreditCheckout feature="mentor-message" onPaid={retryTrial} />
+                                    )}
                                     <button onClick={() => {
                                         navigator.clipboard.writeText(window.location.href);
                                         toast.success("Profile link copied to clipboard!");
