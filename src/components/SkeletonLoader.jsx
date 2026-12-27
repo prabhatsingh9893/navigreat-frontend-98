@@ -13,21 +13,17 @@ export const MetricSkeleton = () => (
   </div>
 );
 
-// Mirrors the real MentorsPage card (image header + body) so there's no
-// layout shift when the data swaps in.
 export const MentorCardSkeleton = () => (
-  <div className="rounded-3xl overflow-hidden bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/50 shadow-sm">
-    {/* Image header */}
-    <div className="h-64 animate-pulse bg-slate-200 dark:bg-slate-700" />
-    {/* Body */}
-    <div className="p-6 space-y-4">
-      <div className={`h-6 w-28 ${shimmerClass}`}></div>
-      <div className="space-y-2">
-        <div className={`h-3 w-full ${shimmerClass}`}></div>
-        <div className={`h-3 w-4/5 ${shimmerClass}`}></div>
+  <div aria-hidden="true" className="rounded-2xl border border-white/10 bg-[#141615] p-4 motion-safe:animate-pulse sm:p-5">
+    <div className="flex items-start gap-3.5">
+      <div className="size-[4.5rem] shrink-0 rounded-2xl bg-white/10" />
+      <div className="flex flex-1 flex-col gap-2 pt-1">
+        <div className="h-4 w-1/2 rounded bg-white/10" />
+        <div className="h-3 w-3/4 rounded bg-white/10" />
       </div>
-      <div className={`h-11 w-full rounded-xl ${shimmerClass}`}></div>
     </div>
+    <div className="mt-4 h-7 w-24 rounded-lg bg-white/10" />
+    <div className="mt-5 h-11 rounded-xl bg-white/10" />
   </div>
 );
 

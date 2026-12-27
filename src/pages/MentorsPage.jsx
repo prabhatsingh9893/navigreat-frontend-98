@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, MapPin, BookOpen, Frown, Filter, ChevronRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Search, MapPin, BookOpen, ArrowUpRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getMentors, cachedMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
-import { motion } from 'framer-motion';
 import { MentorCardSkeleton } from '../components/SkeletonLoader';
 
 const BRANCH_FILTERS = ['All', 'CSE', 'ECE', 'Mechanical', 'Civil', 'Chemical', 'Electrical'];
+const BRANCH_ALIASES = {
+  CSE: /\b(?:cse|computer science)\b/i,
+  ECE: /\b(?:ece|electronics (?:and|&) communication)\b/i,
+};
 
 function MentorsPage() {
   const [mentors, setMentors] = useState(() => cachedMentors() ?? []);
@@ -36,7 +39,6 @@ function MentorsPage() {
   const [loading, setLoading] = useState(() => !cachedMentors());
   const [error, setError] = useState(false);
   const signedIn = typeof window !== 'undefined' && Boolean(localStorage.getItem("token"));
-  const navigate = useNavigate();
 
   const loadMentors = useCallback(async () => {
     setLoading(!cachedMentors());
@@ -63,210 +65,168 @@ function MentorsPage() {
     const matchesSearch = terms.every(term => fields.includes(term));
     const matchesFilter =
       activeFilter === 'All' ||
-      (mentor.branch || '').toLowerCase().includes(activeFilter.toLowerCase());
+      (BRANCH_ALIASES[activeFilter]?.test(mentor.branch || '') ??
+        (mentor.branch || '').toLowerCase().includes(activeFilter.toLowerCase()));
     return matchesSearch && matchesFilter;
   });
   if (sort === 'name') filteredMentors.sort((a,b) => (a.username || '').localeCompare(b.username || ''));
 
+  const resetFilters = () => {
+    setSearchTerm('');
+    setSort('default');
+    setActiveFilter('All');
+  };
+
   return (
-    <div className="min-h-screen w-full bg-slate-50 dark:bg-[#080808] overflow-x-hidden">
-
-      {/* ====== HERO ====== */}
-      <section className="inner-hero pt-32 pb-12">
-        <div className="max-w-5xl mx-auto px-5 text-center">
-          <p className="eyebrow">Mentor directory</p>
-          <h1>Find your <span>mentor.</span></h1>
-          <p>Search by college, branch or name.</p>
-          {/* Search Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="max-w-2xl mx-auto"
+    <div className="min-h-screen bg-[#080808] text-neutral-100">
+      <section className="inner-hero px-4 pb-9 pt-24 text-center sm:px-6 sm:pb-12 sm:pt-28">
+        <div className="mx-auto max-w-3xl">
+          <h1>Find your <span>mentor</span></h1>
+          <p>Talk to a college senior about choosing a branch, finding internships or preparing for interviews.</p>
+          <form
+            role="search"
+            onSubmit={event => { event.preventDefault(); results.current?.focus(); }}
+            className="mx-auto flex max-w-xl items-center gap-2 rounded-2xl border p-1.5 text-left"
           >
-            <form role="search" onSubmit={e => { e.preventDefault(); results.current?.focus(); }} className="relative bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 flex items-center p-2 focus-within:border-white/40 focus-within:bg-white/15 transition-all duration-300">
-              <Search className="ml-3 text-white/60 flex-shrink-0" size={22} />
-              <input
-                type="text" aria-label="Search mentors"
-                placeholder="Search by name, college, or branch..."
-                className="w-full pl-3 pr-4 py-3 bg-transparent border-none outline-none text-white text-base placeholder:text-white/50 font-medium"
-                value={draft}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              {searchTerm && (
-                <button type="button" aria-label="Clear search" onClick={() => setSearchTerm('')} className="p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all">
-                  <X size={18} />
-                </button>
-              )}
-              <button className="flex-shrink-0 bg-teal-300 text-black px-5 py-2.5 rounded-xl font-bold hover:bg-teal-50 transition-all shadow-lg shadow-black/10 text-sm hidden sm:block">
-                Search
+            <Search className="ml-2 shrink-0 text-teal-300" size={20} aria-hidden="true" />
+            <input
+              type="text"
+              aria-label="Search mentors"
+              placeholder="Name, college or branch"
+              className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-base text-white"
+              value={draft}
+              onChange={event => setSearchTerm(event.target.value)}
+            />
+            {draft && (
+              <button type="button" aria-label="Clear search" onClick={() => setSearchTerm('')} className="grid size-11 shrink-0 place-items-center rounded-xl text-neutral-300 hover:bg-white/10 hover:text-white">
+                <X size={18} aria-hidden="true" />
               </button>
-            </form>
-          </motion.div>
+            )}
+            <button type="submit" className="btn-primary shrink-0 px-3 py-2.5 text-sm font-bold sm:px-5">
+              Search
+            </button>
+          </form>
         </div>
-
       </section>
 
-      {/* ====== FILTERS + GRID ====== */}
-      <div ref={results} tabIndex={-1} aria-label="Mentor results" className="max-w-7xl mx-auto px-4 md:px-6 pt-7 pb-24 scroll-mt-20">
-
-        {/* Filter chips */}
-        <div className="flex items-center gap-2 mb-5 flex-wrap">
-          <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-sm font-medium flex-shrink-0">
-            <Filter size={15} /> Filter:
-          </div>
-          {BRANCH_FILTERS.map((filter) => (
-            <button
-              key={filter} aria-pressed={activeFilter === filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                activeFilter === filter
-                  ? 'bg-teal-300 text-black'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-300 dark:hover:border-teal-600 hover:text-teal-600 dark:hover:text-teal-400'
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 mb-6 justify-between">
-          <label className="flex items-center gap-2 text-sm text-neutral-300">Sort by
-            <select className="bg-neutral-900 border border-white/15 rounded-xl px-3 py-2 text-white" value={sort} onChange={e=>setSort(e.target.value)}>
-              <option value="default">Default</option><option value="name">Name A–Z</option>
-            </select>
-          </label>
-          {(searchTerm || activeFilter !== 'All' || sort !== 'default') && <button className="text-teal-300 text-sm font-semibold" onClick={() => {setSearchTerm('');setSort('default');setActiveFilter('All')}}>Reset all</button>}
-        </div>
-        {/* Results count */}
-        {!loading && !error && (
-          <p role="status" className="text-slate-500 dark:text-slate-400 text-sm mb-6">
-            Showing <span className="font-bold text-slate-700 dark:text-slate-200">{filteredMentors.length}</span> mentor{filteredMentors.length !== 1 ? 's' : ''}
-            {searchTerm && <> for &ldquo;<span className="text-teal-600 dark:text-teal-400">{searchTerm}</span>&rdquo;</>}
-            {activeFilter !== 'All' && <> in <span className="text-cyan-600 dark:text-cyan-400">{activeFilter}</span></>}
-          </p>
-        )}
-
-        {/* ===== ERROR STATE ===== */}
-        {!loading && error && (
-          <div className="text-center py-24">
-            <div className="w-20 h-20 bg-red-50 dark:bg-red-900/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle size={40} className="text-red-500" />
+      <section ref={results} tabIndex={-1} aria-labelledby="mentor-results-heading" className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
+        <div className="mb-5 rounded-2xl border border-white/10 bg-[#141615] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+            <div>
+              <h2 id="mentor-results-heading" className="text-lg font-semibold text-white">Mentor directory</h2>
+              {!loading && !error && (
+                <p role="status" className="mt-0.5 break-words text-sm text-neutral-400">
+                  {filteredMentors.length} mentor{filteredMentors.length !== 1 ? 's' : ''}
+                  {searchTerm.trim() && <> matching &ldquo;{searchTerm.trim()}&rdquo;</>}
+                  {activeFilter !== 'All' && <> in {activeFilter}</>}
+                </p>
+              )}
             </div>
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">We couldn&apos;t load mentors</h3>
-            <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-8">
-              Something went wrong reaching our servers. Check your connection and try again.
-            </p>
-            <button onClick={loadMentors} className="btn-primary px-6 py-3 rounded-xl">
-              <RotateCw size={16} /> Try again
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-neutral-300">
+                Sort by
+                <select className="min-h-11 rounded-xl border border-white/15 bg-[#0c0e0d] px-3 text-white [color-scheme:dark]" value={sort} onChange={event => setSort(event.target.value)}>
+                  <option value="default">Default</option>
+                  <option value="name">Name A–Z</option>
+                </select>
+              </label>
+              {(draft || activeFilter !== 'All' || sort !== 'default') && (
+                <button type="button" className="min-h-11 rounded-lg px-2 text-sm font-semibold text-teal-300 hover:bg-teal-300/10" onClick={resetFilters}>
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </div>
+          <div role="group" aria-label="Filter by branch" className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            {BRANCH_FILTERS.map(filter => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={activeFilter === filter}
+                onClick={() => setActiveFilter(filter)}
+                className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition-colors sm:px-4 ${
+                  activeFilter === filter
+                    ? 'border-teal-300 bg-teal-300 text-[#071b16]'
+                    : 'border-white/15 bg-white/[.03] text-neutral-300 hover:border-teal-300/60 hover:text-teal-200'
+                }`}
+              >
+                {filter === 'All' ? 'All branches' : filter}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error ? (
+          <div role="alert" className="rounded-2xl border border-white/10 bg-[#141615] px-5 py-12 text-center">
+            <AlertTriangle size={26} className="mx-auto mb-3 text-amber-300" aria-hidden="true" />
+            <h3 className="text-xl font-semibold">We couldn&apos;t load mentors</h3>
+            <p className="mb-5 mt-2 text-sm text-neutral-400">Check your connection and try again.</p>
+            <button type="button" onClick={loadMentors} className="btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold">
+              <RotateCw size={16} aria-hidden="true" /> Try again
             </button>
           </div>
-        )}
-
-        {/* ===== LOADING / DATA / EMPTY ===== */}
-        {!error && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
             {loading ? (
-              [1, 2, 3, 4, 5, 6].map((n) => <MentorCardSkeleton key={n} />)
-            ) : filteredMentors.length > 0 ? (
+              [1, 2, 3, 4, 5, 6].map(n => <MentorCardSkeleton key={n} />)
+            ) : filteredMentors.length ? (
               filteredMentors.map((mentor, index) => (
-                <div
-                  key={mentor._id}
-                  style={{ '--stagger': Math.min(index, 5) * 80 + 'ms' }}
-                  className="mentor-card-premium group shadow-sm hover:shadow-2xl hover:shadow-teal-100/50 dark:hover:shadow-black/40"
-                >
-                  {/* Image */}
-                  <div className="relative h-64 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
-                    {/* Badge */}
-                    <div className="absolute top-4 right-4 z-20 bg-white/15 backdrop-blur-md border border-white/20 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide">
-                      {mentor.role || 'Mentor'}
-                    </div>
+                <article key={mentor._id} className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-gradient-to-br from-[#181e1c] to-[#101211] p-4 transition-colors hover:border-teal-300/40 focus-within:border-teal-300/40 sm:p-5">
+                  <div className="flex items-start gap-3.5">
                     <Avatar
                       src={mentor.image}
                       name={mentor.username}
-                      size="w-full h-full"
-                      fontSize="text-6xl"
-                      className="rounded-none group-hover:scale-110 transition-transform duration-700 object-cover"
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      fetchPriority={index === 0 ? 'high' : 'low'}
+                      alt=""
+                      size="size-[4.5rem] shrink-0"
+                      fontSize="text-2xl"
+                      className="!rounded-2xl !border-white/15 bg-[#24332f] object-center !shadow-none"
+                      loading={index < 3 ? 'eager' : 'lazy'}
                     />
-                    {/* Name overlay */}
-                    <div className="absolute bottom-5 left-5 z-20 text-white">
-                      <h3 className="font-bold text-xl leading-tight mb-1">{mentor.username}</h3>
-                      <p className="text-white/75 text-sm flex items-center gap-1.5">
-                        <MapPin size={12} className="text-teal-400" />
-                        {mentor.college?.split(',')[0] || 'Top University'}
-                      </p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-semibold leading-tight text-white">{mentor.username}</h3>
+                      {mentor.college && (
+                        <p className="mt-1.5 flex items-start gap-1.5 break-words text-sm leading-snug text-neutral-300">
+                          <MapPin size={14} className="mt-0.5 shrink-0 text-teal-300" aria-hidden="true" />
+                          <span className="min-w-0">{mentor.college}</span>
+                        </p>
+                      )}
                     </div>
                   </div>
-
-                  {/* Card Body */}
-                  <div className="p-6 bg-white dark:bg-slate-800 relative">
-                    {/* Decorative circle */}
-                    <div className="absolute -top-5 right-6 w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center text-white border-2 border-white dark:border-slate-800 shadow-lg z-20 group-hover:scale-110 transition duration-300">
-                      <BookOpen size={16} />
-                    </div>
-
-                    {/* Branch */}
-                    <div className="flex items-center justify-between gap-2 mb-4 pt-2">
-                      <span className="inline-block bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 px-3 py-1 rounded-lg text-xs font-bold border border-teal-100 dark:border-teal-800">
-                        {mentor.branch || 'General Engineering'}
-                      </span>
-                    </div>
-
-                    <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 leading-relaxed mb-5">
-                      {signedIn ? (mentor.about || 'Ready to guide juniors to achieve their dreams. Let\'s connect and discuss your future path.') : 'Sign in to see the full profile and chat with a mentor.'}
+                  {mentor.branch && (
+                    <p className="mb-1 mt-4 inline-flex max-w-full items-start gap-1.5 self-start rounded-lg bg-teal-300/[.09] px-2.5 py-1.5 text-xs font-semibold text-teal-200">
+                      <BookOpen size={14} className="shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 break-words">{mentor.branch}</span>
                     </p>
-
-                    <button
-                      onClick={() => navigate(`/mentor/${mentor._id}`)}
-                      className="btn-primary w-full py-3 rounded-xl text-sm"
-                    >
-                      {signedIn ? 'View Profile' : 'Sign in to view profile'} <ChevronRight size={16} />
-                    </button>
+                  )}
+                  {signedIn && mentor.about && (
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-300">{mentor.about}</p>
+                  )}
+                  <div className="mt-auto pt-4">
+                    <Link to={`/mentor/${mentor._id}`} aria-label={`${signedIn ? 'View profile' : 'Sign in to view profile'} for ${mentor.username}`} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-teal-300/25 bg-teal-300/[.07] px-3 text-sm font-semibold text-teal-200 transition-colors hover:border-teal-300/60 hover:bg-teal-300/[.14]">
+                      {signedIn ? 'View profile' : 'Sign in to view profile'} <ArrowUpRight size={17} className="shrink-0" aria-hidden="true" />
+                    </Link>
                   </div>
-                </div>
+                </article>
               ))
-            ) : (searchTerm || activeFilter !== 'All') ? (
-              /* No results for the current search/filter */
-              <div className="col-span-full text-center py-24">
-                <div className="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6 relative">
-                  <div className="absolute inset-0 bg-teal-100 dark:bg-teal-900/30 rounded-full animate-ping opacity-30" />
-                  <Frown size={44} className="text-slate-400 dark:text-slate-500 relative z-10" />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">No mentors found</h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-8">
-                  We couldn&apos;t find anyone {searchTerm && <>matching &ldquo;{searchTerm}&rdquo;</>} {activeFilter !== 'All' && <>in {activeFilter}</>}. Try a different search or branch.
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                  {searchTerm && (
-                    <button onClick={() => setSearchTerm('')} className="btn-secondary px-6 py-3 rounded-xl">Clear search</button>
-                  )}
-                  {activeFilter !== 'All' && (
-                    <button onClick={() => setActiveFilter('All')} className="btn-primary px-6 py-3 rounded-xl">Show all mentors</button>
-                  )}
-                </div>
-              </div>
             ) : (
-              /* Genuinely no mentors on the platform yet */
-              <div className="col-span-full text-center py-24">
-                <div className="w-24 h-24 bg-teal-50 dark:bg-teal-900/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Users size={44} className="text-teal-500" />
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">Mentors are joining soon</h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-8">
-                  We&apos;re onboarding verified seniors from top colleges. Check back shortly — or share your own experience as a mentor.
-                </p>
-                <Link to="/become-mentor" className="btn-primary px-6 py-3 rounded-xl inline-flex">
-                  Become a mentor <ChevronRight size={16} />
-                </Link>
+              <div className="col-span-full rounded-2xl border border-white/10 bg-[#141615] px-5 py-12 text-center">
+                <Users size={28} className="mx-auto mb-3 text-teal-300" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">{searchTerm.trim() || activeFilter !== 'All' ? 'No mentors found' : 'Mentors are joining soon'}</h3>
+                {searchTerm.trim() || activeFilter !== 'All' ? (
+                  <>
+                    <p className="mb-5 mt-2 text-sm text-neutral-400">Try a different name, college or branch.</p>
+                    <button type="button" onClick={resetFilters} className="btn-primary px-4 py-2.5 text-sm font-semibold">Show all mentors</button>
+                  </>
+                ) : (
+                  <Link to="/become-mentor" className="btn-primary mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold">
+                    Become a mentor <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             )}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
