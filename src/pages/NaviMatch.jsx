@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react'
-import {ArrowUpRight,FileUp,LockKeyhole,Sparkles,Search} from 'lucide-react'
+import {ArrowUpRight,ChevronDown,FileUp,LockKeyhole,MapPin,Sparkles,Search} from 'lucide-react'
 import {smartMatch} from './smartMatch'
 import {analyze,readResume,options} from './match'
 import './NaviMatch.css'
@@ -83,63 +83,124 @@ export default function NaviMatch(){
    }catch(err){setError(/^(Use |Choose |No text|Could not read)/.test(err.message)?err.message:'Cannot read this file. Try an unlocked PDF or paste skills.')}
    finally{setBusy(false)}
  }
- return <section className="nm"><div className="nm-wrap">
-   <div className="nm-brand"><Sparkles size={18}/> NaviMatch AI</div>
-   <h1>Find your <em>internship.</em></h1>
-   <p>Search internships and match your skills for free. Sign in to save detailed reports.</p>
-   <div className="nm-grid"><aside>
-     <div className="nm-box">
-       <h2>Your skills</h2>
-       <label className="nm-drop"><FileUp/><strong>{busy?'Reading…':file||'Choose resume'}</strong>PDF, DOCX or TXT · 5 MB
-       <input type="file" disabled={busy} onChange={upload} accept=".pdf,.docx,.txt" aria-label="Choose resume"/></label>
-       {error&&<p role="alert">{error}</p>}
-       <p><LockKeyhole size={14}/> Your file stays in this browser. Matching uses local keyword rules.</p>
-       {!file&&<textarea disabled={busy} aria-label="Skills" placeholder="Or type skills, e.g. React, CSS, Git" value={text} onChange={e=>setText(e.target.value)}/>}
-       {text&&<><div className="nm-tags">{skills.map(x=><span key={x}>{x}</span>)}</div>
-       <p>{suggested?'Suggested role · '+suggested:'No familiar skills found. Choose a role below.'}</p>
-       <button onClick={()=>{setText('');setFile('');setFocus('');setYear('')}}>Clear profile</button></>}
-       <label>Graduation year (optional)<select value={year} onChange={e=>setYear(e.target.value)}><option value="">Any year</option>{Array.from({length:8},(_,i)=>new Date().getFullYear()-2+i).map(y=><option key={y}>{y}</option>)}</select></label>
-       <label>Target role<select value={focus} onChange={e=>setFocus(e.target.value)}><option value="">All roles · best matches first</option>{options.map(x=><option key={x}>{x}</option>)}</select></label>
+ return (
+  <section className="nm">
+   <div className="nm-wrap">
+    <div className="nm-hero">
+     <span className="nm-brand"><Sparkles size={17} aria-hidden="true"/> NaviMatch AI</span>
+     <h1>Find your <em>internship.</em></h1>
+     <p>Search internships by role, company or city. Add your skills to see which openings match.</p>
+    </div>
+
+    <form className="nm-box nm-search-panel" role="search" aria-label="Find internships" onSubmit={e=>{e.preventDefault();search()}}>
+     <div className="nm-tools">
+      <label className="nm-query">
+       <Search size={19} aria-hidden="true"/>
+       <input type="search" maxLength={48} aria-label="Search listings" placeholder="Role, company or city" value={query} onChange={e=>setQuery(e.target.value)}/>
+      </label>
+      <select aria-label="Location" value={area} onChange={e=>setArea(e.target.value)}>
+       {['India','Remote','All locations'].map(x=><option key={x}>{x}</option>)}
+      </select>
+      <button className="nm-search" disabled={lookup?.busy}>{lookup?.busy?'Searching…':'Search internships'}</button>
      </div>
-     <ResumeReportTrial role={role} skills={skills} gaps={profile.find(item=>item.name===role)?.gaps||[]} openings={results}/>
-     <div className="nm-box"><h2>More searches</h2><p>{topic||'All roles'} · {area}. Optional external searches. Internshala opens via Google.</p>
-       {links.map(([label,url])=><a className="nm-link" key={label} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={17}/></a>)}
-     </div>
-   </aside>
-   <div><form onSubmit={e=>{e.preventDefault();search()}}><div className="nm-tools"><label><Search size={18}/><input type="search" maxLength={48} aria-label="Search listings" placeholder="Role, company or city" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-     <select aria-label="Location" value={area} onChange={e=>setArea(e.target.value)}>{['India','Remote','All locations'].map(x=><option key={x}>{x}</option>)}</select></div>
-     <button className="nm-search" disabled={lookup?.busy}>{lookup?.busy?'Searching…':'Search internships'}</button>
-     <p>Search sends your role and keywords to JSearch for India. Company listings are filtered locally. Enter job terms only.</p></form>
-   <div aria-live="polite">
-   {active?.error&&<p role="alert">{active.error}</p>}
-   {!feed?<p>Checking company career pages…</p>:!feed.checked&&!results.length?<div className="nm-box">Company feeds unavailable. External searches still work. <button onClick={()=>{setFeed(null);setRefresh(refresh+1)}}>Retry</button></div>:<>
-     <h2>{results.length} {results.length===1?'opening':'openings'}</h2>
-     {active?.busy&&<p>Looking for Indian internships across job boards…</p>}
-     {!!feed.time&&<p>{feed.stale?'Saved results · ':''}{feed.checked}/{feed.total} feeds reached · {new Date(feed.time).toLocaleString()} · Cached for 6h</p>}
-     <p>Includes related roles. Matches use skills mentioned in the title and available description. Confirm eligibility and deadlines with the employer.</p>
-     {!results.length&&!active?.busy&&<div className="nm-box">{active?'No matching listings on these pages.':'No saved matches. Press Search internships to check job boards.'} <button onClick={()=>{setArea('All locations');setFocus('');setQuery('');setLookup(null)}}>See all locations and roles</button></div>}
-     {results.slice(0,limit).map(j=><article className="nm-box" key={j.url}>
-       <div className="nm-row"><strong>{j.company}</strong>{j.role.hits.length>0&&<small>{j.role.hits.length} {j.role.hits.length===1?'skill':'skills'} matched</small>}</div>
-       <h3>{j.title}</h3><p>{j.location} · {j.source || (j.direct ? 'Company website' : 'Source not listed')}</p>
-       {j.warning&&<p role="alert">Possible request for money or an OTP. Verify independently before applying.</p>}
-       {j.batch
-         ? <p>{j.review ? 'Check eligibility · ' : ''}Listing mentions class of {j.batch}</p>
-         : <p>Eligibility: Not listed</p>}
-       <p>Stipend: {j.stipend || 'Not listed'}</p>
-       {j.expires&&<p>Deadline · {new Date(j.expires).toLocaleDateString()}</p>}
-       {j.checkedAt ? <p>Apply link checked · {new Date(j.checkedAt).toLocaleDateString()}</p>
-         : j.reachable && <p>Link responded at last refresh</p>}
-       {j.role.hits.length > 0 && <>
-         <h4>Why this matches</h4>
-         <div className="nm-tags">{j.role.hits.map(x => <span key={x}>{x}</span>)}</div>
+     <p className="nm-search-note">Only job keywords and your selected role are sent to JSearch. Company listings are filtered locally.</p>
+    </form>
+
+    <div className="nm-grid">
+      <details className="nm-box nm-skills">
+       <summary>
+        <span className="nm-tool-icon"><Sparkles size={18} aria-hidden="true"/></span>
+        <span><strong>Match your skills</strong><small>{skills.length ? skills.length + ' skills identified' : 'Add skills or a resume · Optional'}</small></span>
+        <ChevronDown className="nm-chevron" size={18} aria-hidden="true"/>
+       </summary>
+       <div className="nm-skills-body">
+        <label className="nm-drop">
+         <FileUp size={23} aria-hidden="true"/>
+         <strong>{busy?'Reading…':file||'Choose resume'}</strong>
+         PDF, DOCX or TXT · up to 5 MB
+         <input type="file" disabled={busy} onChange={upload} accept=".pdf,.docx,.txt" aria-label="Choose resume"/>
+        </label>
+        {error&&<p role="alert">{error}</p>}
+        <p className="nm-inline"><LockKeyhole size={14} aria-hidden="true"/> Your file stays in this browser. Matching uses keywords.</p>
+        {!file&&<label>Skills<textarea disabled={busy} placeholder="e.g. React, CSS, Git" value={text} onChange={e=>setText(e.target.value)}/></label>}
+        {text&&<>
+         <div className="nm-tags">{skills.map(x=><span key={x}>{x}</span>)}</div>
+         <p>{suggested?'Suggested role · '+suggested:'No familiar skills found. Choose a role below.'}</p>
+         <button type="button" onClick={()=>{setText('');setFile('');setFocus('');setYear('')}}>Clear profile</button>
+        </>}
+        <label>Graduation year (optional)<select value={year} onChange={e=>setYear(e.target.value)}><option value="">Any year</option>{Array.from({length:8},(_,i)=>new Date().getFullYear()-2+i).map(y=><option key={y}>{y}</option>)}</select></label>
+        <label>Target role<select value={focus} onChange={e=>setFocus(e.target.value)}><option value="">All roles · best matches first</option>{options.map(x=><option key={x}>{x}</option>)}</select></label>
+       </div>
+      </details>
+
+     <section className="nm-results" aria-label="Internship listings">
+      {active?.error&&<p role="alert">{active.error}</p>}
+      {!feed ? <div className="nm-box nm-state" role="status">Checking company career pages…</div>
+       : !feed.checked&&!results.length ? (
+        <div className="nm-box nm-state">
+         <h2>Company feeds unavailable</h2>
+         <p>Retry loading the listings or use the external search links.</p>
+         <button type="button" onClick={()=>{setFeed(null);setRefresh(value=>value+1)}}>Retry</button>
+        </div>
+       ) : <>
+        <div className="nm-results-head">
+         <h2 role="status">{results.length} {results.length===1?'opening':'openings'}</h2>
+         {!!feed.time&&<p>{feed.stale?'Saved results · ':''}{feed.checked}/{feed.total} feeds reached · {new Date(feed.time).toLocaleString()} · Cached for 6h</p>}
+        </div>
+        {active?.busy&&<p role="status">Looking for Indian internships across job boards…</p>}
+        {results.length>0&&<p className="nm-results-note">Includes related roles. Check eligibility and deadlines with the employer.</p>}
+        {!results.length&&!active?.busy&&(
+         <div className="nm-box nm-state">
+          <h3>No matching openings</h3>
+          <p>{active?'Try broadening your search.':'Change the filters or use Search internships to check more job boards.'}</p>
+          <button type="button" onClick={()=>{setArea('All locations');setFocus('');setQuery('');setLookup(null)}}>See all locations and roles</button>
+         </div>
+        )}
+        {results.slice(0,limit).map(j=>(
+         <article className="nm-box nm-opening" key={j.url}>
+          <div className="nm-row">
+           <p className="nm-company">{j.company}</p>
+           {j.role.hits.length>0&&<span className="nm-match">{j.role.hits.length} {j.role.hits.length===1?'skill':'skills'} matched</span>}
+          </div>
+          <h3>{j.title}</h3>
+          <p className="nm-inline nm-location"><MapPin size={15} aria-hidden="true"/>{j.location}</p>
+          {j.warning&&<p className="nm-warning" role="alert">Possible request for money or an OTP. Verify independently before applying.</p>}
+          <dl className="nm-facts">
+           <div><dt>Eligibility</dt><dd>{j.batch ? <>{j.review?'Check eligibility · ':''}Listing mentions class of {j.batch}</> : 'Not listed'}</dd></div>
+           <div><dt>Stipend</dt><dd>{j.stipend||'Not listed'}</dd></div>
+           {j.expires&&<div><dt>Deadline</dt><dd>{new Date(j.expires).toLocaleDateString()}</dd></div>}
+          </dl>
+          {j.role.hits.length>0&&<>
+           <h4>Why this matches</h4>
+           <div className="nm-tags">{j.role.hits.map(x=><span key={x}>{x}</span>)}</div>
+          </>}
+          {skills.length>0&&j.role.gaps.length>0&&<p><strong>What to improve</strong> · {j.role.gaps.slice(0,3).join(', ')}</p>}
+          <div className="nm-card-footer">
+           <div className="nm-card-source">
+            <span>{j.source||(j.direct?'Company website':'Source not listed')}</span>
+            {j.checkedAt ? <span>Apply link checked · {new Date(j.checkedAt).toLocaleDateString()}</span>
+             : j.reachable && <span>Link responded at last refresh</span>}
+           </div>
+           <div className="nm-apply">
+            {[...j.apply].map(([url,name],index)=><a key={url} href={url} rel="noreferrer" target="_blank">{index===0?'Apply via '+name:name}<ArrowUpRight size={15} aria-hidden="true"/></a>)}
+           </div>
+          </div>
+         </article>
+        ))}
+        {results.length>limit&&<button type="button" onClick={()=>setLimit(limit+10)}>Show more openings</button>}
+        {active?.more&&results.length<=limit&&<button type="button" onClick={()=>search(active.page+1)}>Load more India results</button>}
        </>}
-       {skills.length > 0 && j.role.gaps.length > 0 &&
-         <p>What to improve · {j.role.gaps.slice(0, 3).join(', ')}</p>}
-       <div className="nm-apply">{[...j.apply].map(([url,name])=><a key={url} href={url} rel="noreferrer" target="_blank">{name} <ArrowUpRight size={16}/></a>)}</div>
-     </article>)}
-     {results.length>limit&&<button onClick={()=>setLimit(limit+10)}>Show more openings</button>}
-     {active?.more&&results.length<=limit&&<button onClick={()=>search(active.page+1)}>Load more India results</button>}
-   </>}
-   </div></div></div>
- </div></section>
+     </section>
+     <aside className="nm-secondary" aria-label="Resume reports and external searches">
+      <ResumeReportTrial role={role} skills={skills} gaps={profile.find(item=>item.name===role)?.gaps||[]} openings={results}/>
+      <div className="nm-box">
+       <h2>More searches</h2>
+       <p>{topic||'All roles'} · {area}. Internshala opens via Google.</p>
+       {links.map(([label,url])=><a className="nm-link" key={label} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={17} aria-hidden="true"/></a>)}
+      </div>
+     </aside>
+    </div>
+   </div>
+  </section>
+ )
 }
