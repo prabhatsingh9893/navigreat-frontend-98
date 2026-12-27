@@ -120,13 +120,21 @@ export default function NaviMatch(){
      {!results.length&&!active?.busy&&<div className="nm-box">{active?'No matching listings on these pages.':'No saved matches. Press Search internships to check job boards.'} <button onClick={()=>{setArea('All locations');setFocus('');setQuery('');setLookup(null)}}>See all locations and roles</button></div>}
      {results.slice(0,limit).map(j=><article className="nm-box" key={j.url}>
        <div className="nm-row"><strong>{j.company}</strong>{j.role.hits.length>0&&<small>{j.role.hits.length} {j.role.hits.length===1?'skill':'skills'} matched</small>}</div>
-       <h3>{j.title}</h3><p>{j.location}{j.source?' · '+j.source:''}</p>
+       <h3>{j.title}</h3><p>{j.location} · {j.source || (j.direct ? 'Company website' : 'Source not listed')}</p>
        {j.warning&&<p role="alert">Possible request for money or an OTP. Verify independently before applying.</p>}
-       {j.batch&&<p>{j.review?'Check eligibility · ':''}Listing mentions class of {j.batch}</p>}
+       {j.batch
+         ? <p>{j.review ? 'Check eligibility · ' : ''}Listing mentions class of {j.batch}</p>
+         : <p>Eligibility: Not listed</p>}
+       <p>Stipend: {j.stipend || 'Not listed'}</p>
        {j.expires&&<p>Deadline · {new Date(j.expires).toLocaleDateString()}</p>}
-       {j.reachable&&<p>Link responded at last refresh</p>}
-       {skills.length>0&&<><div className="nm-tags">{j.role.hits.map(x=><span key={x}>{x}</span>)}</div>
-       {!!j.role.gaps.length&&<p>Mentioned but absent from resume · {j.role.gaps.slice(0,3).join(', ')}</p>}</>}
+       {j.checkedAt ? <p>Apply link checked · {new Date(j.checkedAt).toLocaleDateString()}</p>
+         : j.reachable && <p>Link responded at last refresh</p>}
+       {j.role.hits.length > 0 && <>
+         <h4>Why this matches</h4>
+         <div className="nm-tags">{j.role.hits.map(x => <span key={x}>{x}</span>)}</div>
+       </>}
+       {skills.length > 0 && j.role.gaps.length > 0 &&
+         <p>What to improve · {j.role.gaps.slice(0, 3).join(', ')}</p>}
        <div className="nm-apply">{[...j.apply].map(([url,name])=><a key={url} href={url} rel="noreferrer" target="_blank">{name} <ArrowUpRight size={16}/></a>)}</div>
      </article>)}
      {results.length>limit&&<button onClick={()=>setLimit(limit+10)}>Show more openings</button>}
