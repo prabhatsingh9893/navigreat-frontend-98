@@ -198,7 +198,9 @@ function MentorsPage() {
                       <span className="min-w-0 break-words">{mentor.branch}</span>
                     </p>
                   )}
-                  {signedIn && mentor.about && (
+                  {mentor.headline ? (
+                    <p className="mt-2 text-pretty break-words text-sm font-medium leading-relaxed text-neutral-200">{mentor.headline}</p>
+                  ) : signedIn && mentor.about && (
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-300">{mentor.about}</p>
                   )}
                   <div className="mt-auto pt-4">
