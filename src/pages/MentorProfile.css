@@ -45,6 +45,12 @@
 .mentor-profile__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .mentor-profile__tags > span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #4a695b; padding: 6px 11px; border-radius: 99px; color: #d0eadf; background: #10251d; font-size: .76rem; font-weight: 650; overflow-wrap: anywhere; max-width: 100%; }
 .mentor-profile__tags svg { flex: 0 0 auto; color: var(--mp-mint); }
+.mentor-profile__linkedin {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    margin-top: 12px; padding: 0 13px; border: 1px solid #46665b; border-radius: 10px;
+    color: #d9f5ed; background: #10251d; font-size: .85rem; font-weight: 700;
+}
+.mentor-profile__linkedin:hover { border-color: var(--mp-mint); background: #21382e; }
 .mentor-profile__share { position: absolute; top: 19px; right: 19px; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid #446154; background: #12251e; color: var(--mp-text); font-size: .825rem; font-weight: 700; }
 .mentor-profile__share:hover, .mentor-profile__secondary:hover { background: #21382e; }
 .mentor-profile__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 350px); align-items: start; gap: 22px; }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, CircleCheck,
-    Clock3, GraduationCap, MessageCircle, Radio, Share2, Video,
+    Clock3, GraduationCap, Linkedin, MessageCircle, Radio, Share2, Video,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
@@ -153,6 +153,8 @@ export default function MentorProfile() {
     const mentorId = mentor._id || mentor.id || id;
     const chatUrl = `/chat/${encodeURIComponent(mentorId)}`;
     const isMentor = mentor.role === 'mentor';
+    const linkedinUrl = isMentor && /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9-]{3,100}\/$/i.test(mentor.linkedinUrl ?? '')
+        ? mentor.linkedinUrl : '';
     const recordings = (data?.lectures || []).flatMap(lecture => {
         const video = getYouTubeId(lecture.url);
         return video ? [{ id: video, title: lecture.title || 'Recorded session' }] : [];
@@ -178,6 +180,12 @@ export default function MentorProfile() {
                             {mentor.isVerified && isMentor && <span><CircleCheck size={14} aria-hidden="true" />Verified mentor</span>}
                             {rating && <span aria-label={`Rating ${rating} out of five`}>★ {rating}</span>}
                         </div>
+                        {linkedinUrl && (
+                            <a className="mentor-profile__linkedin" href={linkedinUrl} target="_blank" rel="noopener noreferrer"
+                                aria-label={`View ${name}'s LinkedIn profile (opens in a new tab)`}>
+                                <Linkedin size={16} aria-hidden="true" /> LinkedIn profile <ArrowUpRight size={15} aria-hidden="true" />
+                            </a>
+                        )}
                     </div>
                     <button type="button" className="mentor-profile__share" aria-label="Copy profile link" onClick={copyProfile}><Share2 size={17} aria-hidden="true" /><span>Share</span></button>
                 </header>

@@ -213,7 +213,7 @@ const MentorDashboard = () => {
 
       const updatedData = { ...editForm, image: imageUrl };
 
-      await fetch(`${API_BASE_URL}/mentors/${user._id || user.id}`, {
+      const response = await fetch(`${API_BASE_URL}/mentors/${user._id || user.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -222,22 +222,28 @@ const MentorDashboard = () => {
         body: JSON.stringify(updatedData)
       });
 
-      setProfile(updatedData);
-      setUser(prev => ({ ...prev, ...updatedData }));
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.mentor) {
+        toast.error(result.message || 'Could not save your profile.');
+        return;
+      }
+      const savedData = { ...updatedData, linkedinUrl: result.mentor.linkedinUrl ?? updatedData.linkedinUrl };
+      setProfile(savedData);
+      setUser(prev => ({ ...prev, ...savedData }));
       setIsEditing(false);
       setSelectedFile(null);
 
       const storedUser = JSON.parse(localStorage.getItem('userData') || '{}');
-      const newUserData = { ...storedUser, ...updatedData };
+      const newUserData = { ...storedUser, ...savedData };
       localStorage.setItem('userData', JSON.stringify(newUserData));
 
       window.dispatchEvent(new Event('userUpdated'));
-      toast.dismiss(loadingToast);
       toast.success("Profile Updated!");
     } catch (error) {
       console.error(error);
-      toast.dismiss(loadingToast);
       toast.error("Update failed");
+    } finally {
+      toast.dismiss(loadingToast);
     }
   };
 
@@ -354,6 +360,14 @@ const MentorDashboard = () => {
             <div className="space-y-4">
               <input value={editForm.username} onChange={e => setEditForm({ ...editForm, username: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Full Name" />
               <textarea value={editForm.about} onChange={e => setEditForm({ ...editForm, about: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" rows="4" placeholder="About yourself..." />
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                LinkedIn profile URL <span className="font-normal">(optional)</span>
+                <input type="url" inputMode="url" maxLength={300} value={editForm.linkedinUrl ?? ''}
+                  onChange={e => setEditForm({ ...editForm, linkedinUrl: e.target.value })}
+                  className="mt-2 w-full rounded-xl border border-slate-200 p-3.5 outline-none focus:ring-2 focus:ring-teal-500 dark:border-slate-850 dark:bg-[#181818] dark:text-white"
+                  placeholder="https://www.linkedin.com/in/your-name/" />
+                <span className="mt-1 block font-normal">This link appears on your public mentor profile. Clear it to remove the link.</span>
+              </label>
               <div className="grid md:grid-cols-2 gap-4">
                 <input value={editForm.college} onChange={e => setEditForm({ ...editForm, college: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="College" />
                 <input value={editForm.branch} onChange={e => setEditForm({ ...editForm, branch: e.target.value })} className="w-full border border-slate-200 dark:border-slate-850 dark:bg-[#181818] dark:text-white p-3.5 rounded-xl outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Branch" />
