@@ -87,9 +87,8 @@ export default function NaviMatch(){
   <section className="nm">
    <div className="nm-wrap">
     <div className="nm-hero">
-     <span className="nm-brand"><Sparkles size={17} aria-hidden="true"/> NaviMatch AI</span>
-     <h1>Find your <em>internship.</em></h1>
-     <p>Search internships by role, company or city. Add your skills to see which openings match.</p>
+     <h1>Find internships with NaviMatch</h1>
+     <p>Search by role, company or city. Add your skills to see which openings match.</p>
     </div>
 
     <form className="nm-box nm-search-panel" role="search" aria-label="Find internships" onSubmit={e=>{e.preventDefault();search()}}>
@@ -103,14 +102,17 @@ export default function NaviMatch(){
       </select>
       <button className="nm-search" disabled={lookup?.busy}>{lookup?.busy?'Searching…':'Search internships'}</button>
      </div>
-     <p className="nm-search-note">Only job keywords and your selected role are sent to JSearch. Company listings are filtered locally.</p>
+     <details className="nm-search-note">
+      <summary>How search uses your data</summary>
+      <p>Only job keywords and your selected role are sent to JSearch. Company listings are filtered locally.</p>
+     </details>
     </form>
 
     <div className="nm-grid">
       <details className="nm-box nm-skills">
        <summary>
-        <span className="nm-tool-icon"><Sparkles size={18} aria-hidden="true"/></span>
-        <span><strong>Match your skills</strong><small>{skills.length ? skills.length + ' skills identified' : 'Add skills or a resume · Optional'}</small></span>
+        <Sparkles className="nm-skill-icon" size={18} aria-hidden="true"/>
+        <span><strong>Match your skills</strong><small>{skills.length ? skills.length + ' skills identified' : 'Optional. Add skills or a resume.'}</small></span>
         <ChevronDown className="nm-chevron" size={18} aria-hidden="true"/>
        </summary>
        <div className="nm-skills-body">
@@ -145,10 +147,13 @@ export default function NaviMatch(){
        ) : <>
         <div className="nm-results-head">
          <h2 role="status">{results.length} {results.length===1?'opening':'openings'}</h2>
-         {!!feed.time&&<p>{feed.stale?'Saved results · ':''}{feed.checked}/{feed.total} feeds reached · {new Date(feed.time).toLocaleString()} · Cached for 6h</p>}
+         <details className="nm-feed-details">
+          <summary>About these results</summary>
+          {!!feed.time&&<p>{feed.stale?'Showing saved results. ':''}{feed.checked}/{feed.total} feeds reached. Last refresh: <time dateTime={new Date(feed.time).toISOString()}>{new Date(feed.time).toLocaleString()}</time>. Cached for 6 hours.</p>}
+          {results.length>0&&<p>Includes related roles. Check eligibility and deadlines with the employer.</p>}
+         </details>
         </div>
         {active?.busy&&<p role="status">Looking for Indian internships across job boards…</p>}
-        {results.length>0&&<p className="nm-results-note">Includes related roles. Check eligibility and deadlines with the employer.</p>}
         {!results.length&&!active?.busy&&(
          <div className="nm-box nm-state">
           <h3>No matching openings</h3>
@@ -182,7 +187,7 @@ export default function NaviMatch(){
              : j.reachable && <span>Link responded at last refresh</span>}
            </div>
            <div className="nm-apply">
-            {[...j.apply].map(([url,name],index)=><a key={url} href={url} rel="noreferrer" target="_blank">{index===0?'Apply via '+name:name}<ArrowUpRight size={15} aria-hidden="true"/></a>)}
+            {[...j.apply].map(([url,name],index)=><a key={url} href={url} rel="noreferrer" target="_blank">{index===0?'Apply via '+name:name}</a>)}
            </div>
           </div>
          </article>
