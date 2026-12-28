@@ -6,11 +6,16 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
+import { getMentorHeadline } from '../mentorDirectory';
 import CreditCheckout from '../components/CreditCheckout';
 import { useMentorTrial } from './useMentorTrial';
 import './MentorProfile.css';
 
 const EMPTY_SESSIONS = [];
+const detailedHeadlines = new Set([
+    '693a9122b6c23dd573da11ac', '6957a958999f7da14b09f7a9',
+    '6a2408414ffbecfe21546aa0', '6a3c1a264ffbecfe21547199',
+]);
 
 function getYouTubeId(raw) {
     try {
@@ -153,6 +158,7 @@ export default function MentorProfile() {
     const mentorId = mentor._id || mentor.id || id;
     const chatUrl = `/chat/${encodeURIComponent(mentorId)}`;
     const isMentor = mentor.role === 'mentor';
+    const headline = isMentor && detailedHeadlines.has(mentor._id) ? getMentorHeadline(mentor._id) : null;
     const linkedinUrl = isMentor && /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9-]{3,100}\/$/i.test(mentor.linkedinUrl ?? '')
         ? mentor.linkedinUrl : '';
     const recordings = (data?.lectures || []).flatMap(lecture => {
@@ -175,6 +181,7 @@ export default function MentorProfile() {
                         {isMentor && <p className="mentor-profile__eyebrow">NaviGreat mentor</p>}
                         <h1>{name}</h1>
                         {mentor.college && <p className="mentor-profile__college"><GraduationCap size={19} aria-hidden="true" />{mentor.college}</p>}
+                        {headline && <p className="mentor-profile__headline">{headline}</p>}
                         <div className="mentor-profile__tags">
                             {mentor.branch && <span><BookOpen size={14} aria-hidden="true" />{mentor.branch}</span>}
                             {mentor.isVerified && isMentor && <span><CircleCheck size={14} aria-hidden="true" />Verified mentor</span>}

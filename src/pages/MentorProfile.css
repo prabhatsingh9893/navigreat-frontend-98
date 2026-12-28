@@ -42,6 +42,7 @@
 .mentor-profile__hero h1 { color: var(--mp-text); overflow-wrap: anywhere; font-size: clamp(2.1rem, 4.9vw, 4rem); line-height: 1.06; letter-spacing: -.045em; font-weight: 780; text-transform: capitalize; margin: 0 0 14px; }
 .mentor-profile__college { display: flex; gap: 9px; align-items: start; color: #c8d9d1; margin: 0; overflow-wrap: anywhere; font-size: clamp(.92rem, 1.6vw, 1.08rem); }
 .mentor-profile__college svg { flex: 0 0 auto; margin-top: 2px; color: var(--mp-mint); }
+.mentor-profile__headline { max-width: 60ch; margin: 12px 0 0; color: var(--mp-text); line-height: 1.5; overflow-wrap: anywhere; font-size: .95rem; font-weight: 600; }
 .mentor-profile__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .mentor-profile__tags > span { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #4a695b; padding: 6px 11px; border-radius: 99px; color: #d0eadf; background: #10251d; font-size: .76rem; font-weight: 650; overflow-wrap: anywhere; max-width: 100%; }
 .mentor-profile__tags svg { flex: 0 0 auto; color: var(--mp-mint); }

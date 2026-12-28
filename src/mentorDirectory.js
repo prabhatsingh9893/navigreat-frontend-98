@@ -20,6 +20,10 @@ let pending;
 let directory;
 let expiresAt = 0;
 
+export function getMentorHeadline(id) {
+  return mentorHeadlines.get(id);
+}
+
 export function cachedMentors() {
   return Date.now() < expiresAt ? directory : undefined;
 }
@@ -31,7 +35,7 @@ async function requestDirectory() {
   if (!data.success || !Array.isArray(data.mentors)) throw new Error('Invalid mentor list');
   directory = data.mentors.map(mentor => ({
     ...mentor,
-    headline: mentorHeadlines.get(mentor._id),
+    headline: getMentorHeadline(mentor._id),
     image: mentor.image?.startsWith('/mentors/') ? API_BASE_URL + mentor.image : mentor.image,
   }));
   expiresAt = Date.now() + 30000;
