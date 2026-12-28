@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
 import { User as UserIcon, Lock, Mail, ChevronRight, Briefcase, GraduationCap, Eye, EyeOff, CheckCircle } from 'lucide-react';
@@ -7,6 +7,8 @@ import AuthLayout from '../components/AuthLayout';
 
 function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [formData, setFormData] = useState({
     username: '',
     email: '',
@@ -14,62 +16,42 @@ function SignupPage() {
     role: 'student'
   });
 
-  const navigate = useNavigate();
-
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setSubmitting(true);
     const loadingToast = toast.loading("Creating Account...");
 
     try {
-      // ---------------------------------------------------------
-      // STEP 1: Register
-      // ---------------------------------------------------------
       const registerRes = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
+        signal: AbortSignal.timeout(60000),
       });
 
-      const registerData = await registerRes.json();
-      toast.dismiss(loadingToast);
+      const registerData = await registerRes.json().catch(() => null);
 
-      if (!registerRes.ok) {
-        toast.error("Signup Failed: " + (registerData.message || "Error occurred"));
+      if (!registerRes.ok || !registerData?.success || !registerData.token || !registerData.user) {
+        toast.error(registerData?.message || 'Could not create your account. Please try again.');
         return;
       }
 
-      // ---------------------------------------------------------
-      // STEP 2: Auto Login
-      // ---------------------------------------------------------
-      const loginRes = await fetch(`${API_BASE_URL}/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password
-        }),
-      });
-
-      const loginData = await loginRes.json();
-
-      if (loginRes.ok) {
-        localStorage.setItem('token', loginData.token);
-        localStorage.setItem('userData', JSON.stringify(loginData.user || loginData.result));
-        toast.success("Account Created & Welcome!");
-        window.location.href = '/';
-      } else {
-        toast.success("Account created, but auto-login failed. Please login manually.");
-        navigate('/login');
-      }
-
-    } catch (error) {
+      localStorage.setItem('token', registerData.token);
+      localStorage.setItem('userData', JSON.stringify(registerData.user));
+      toast.success('Welcome to NaviGreat!');
+      window.location.href = '/';
+    } catch {
+      toast.error('Could not confirm signup. Try signing in or try again.');
+    } finally {
       toast.dismiss(loadingToast);
-      console.error("Error:", error);
-      toast.error("Something went wrong. Check console.");
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -116,7 +98,7 @@ function SignupPage() {
         <p className="text-slate-500 dark:text-slate-400 mt-2">Choose your role to get started.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} aria-busy={submitting} className="space-y-5">
         <div className="space-y-2">
           <label htmlFor="username" className="text-sm font-semibold text-slate-700 dark:text-slate-200 ml-1">Full name</label>
           <div className="relative">
@@ -196,8 +178,9 @@ function SignupPage() {
           </p>
         </div>
 
-        <button type="submit" className="w-full btn-primary py-4 rounded-xl text-base group mt-1">
-          Create account <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
+        <button type="submit" disabled={submitting} className="w-full btn-primary py-4 rounded-xl text-base group mt-1 disabled:opacity-60 disabled:cursor-wait">
+          {submitting ? 'Creating account…' : 'Create account'}
+          {!submitting && <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />}
         </button>
       </form>
 
