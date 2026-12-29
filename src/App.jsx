@@ -32,6 +32,7 @@ const AppTerms = React.lazy(() => import('./pages/AppTerms'));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 const SessionEndedPage = React.lazy(() => import('./pages/SessionEndedPage'));
 const LiveSession = React.lazy(() => import('./pages/LiveSession.jsx'));
+const ZoomEventPage = React.lazy(() => import('./pages/ZoomEventPage.jsx'));
 const NaviMatch = React.lazy(() => import('./pages/NaviMatch.jsx'));
 const StudentDashboard = React.lazy(() => import('./pages/StudentDashboard.jsx'));
 const MentorDashboard = React.lazy(() => import('./pages/MentorDashboard.jsx'));
@@ -128,6 +129,7 @@ function App({ HomePage = LazyHome, MentorsPage = LazyMentors }) {
               <Route path="/terms" element={<AppTerms />} />
 
               <Route path="/mentors" element={<MentorsPage />} />
+              <Route path="/events/:id" element={<ZoomEventPage />} />
               <Route path="/campus" element={<Navigate to="/" replace />} />
               <Route path="/buddies" element={<Navigate to="/" replace />} />
               <Route path="/ask-seniors" element={<Navigate to="/" replace />} />

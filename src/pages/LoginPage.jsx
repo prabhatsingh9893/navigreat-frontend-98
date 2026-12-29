@@ -1,11 +1,12 @@
 import { signInWithPopup, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { auth, provider } from '../firebaseConfig';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
 import { Lock, Mail, ChevronRight, Eye, EyeOff, Star } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { eventReturnPath } from '../utils/eventReturn';
 
 // Simple Loader Component for internal use
 const ProcessingOverlay = ({ text }) => (
@@ -25,14 +26,16 @@ function LoginPage() {
   const submittingRef = useRef(false);
   const verifyingRef = useRef(false); // Guard against duplicate backend calls
   const navigate = useNavigate();
-  const destination = '/';
+  const [params] = useSearchParams();
+  const eventDestination = eventReturnPath(params);
+  const destination = eventDestination || '/';
 
   // Redirect if already logged in
   useEffect(() => {
     if (localStorage.getItem('token')) {
-      navigate('/dashboard');
+      navigate(eventDestination || '/dashboard');
     }
-  }, [navigate]);
+  }, [navigate, eventDestination]);
 
   // --- Helper: Verify Logic for both Popup and Redirect ---
   const verifyWithBackend = async (user) => {
@@ -60,8 +63,7 @@ function LoginPage() {
         localStorage.setItem('token', data.token);
         localStorage.setItem('userData', JSON.stringify(data.user));
         toast.success("Login Successful!");
-        navigate(destination);
-        window.location.reload(); // Single reload to update Header state
+        window.location.assign(destination);
       } else {
         verifyingRef.current = false;
         setVerifying(false);
@@ -307,7 +309,7 @@ function LoginPage() {
       </div>
 
       <p className="mt-8 text-center text-sm text-slate-600 dark:text-slate-400">
-        Don&apos;t have an account? <Link to="/signup" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Create one</Link>
+        Don&apos;t have an account? <Link to={eventDestination ? `/signup?next=${encodeURIComponent(eventDestination)}` : '/signup'} className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Create one</Link>
       </p>
     </AuthLayout>
   );

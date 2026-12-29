@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Video, Trash2, Plus, UploadCloud, Edit2, X, Save,
   GraduationCap, Camera, LogOut, Settings, Copy, Loader2,
@@ -10,6 +10,9 @@ import Avatar from '../components/Avatar';
 import { MetricSkeleton, SessionRowSkeleton } from '../components/SkeletonLoader';
 import { API_BASE_URL } from '../config';
 import { uploadToCloudinary } from '../utils/upload';
+
+const emptySchedule = { topic: '', date: '', startTime: '', duration: '40', capacity: '100', meetingLink: '' };
+const scheduleInput = 'w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-800 dark:bg-[#181818] dark:text-white';
 
 const MentorDashboard = () => {
   const navigate = useNavigate();
@@ -33,9 +36,8 @@ const MentorDashboard = () => {
   const [editForm, setEditForm] = useState({});
   const [newLecture, setNewLecture] = useState({ title: "", url: "" });
 
-  const [schedule, setSchedule] = useState({
-    topic: "", date: "", startTime: "", duration: "60"
-  });
+  const [schedule, setSchedule] = useState(emptySchedule);
+  const [savingSession, setSavingSession] = useState(false);
 
   const getYouTubeID = (url) => {
     if (!url) return null;
@@ -124,37 +126,43 @@ const MentorDashboard = () => {
     fetchData();
   }, [navigate]);
 
-  const handleStartSession = () => {
-    if (!profile.meetingId || !profile.passcode) {
-      toast.error("Please setup Zoom Meeting ID in profile first!");
-      return;
+  const cancelZoomEvent = async (id) => {
+    if (!window.confirm('Cancel this event for registered students?')) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/sessions/event/${encodeURIComponent(id)}`, {
+        method: 'DELETE', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
+      const event = await response.json();
+      if (!response.ok) throw Error(event.message || 'Could not cancel the event.');
+      setSessions(previous => previous.map(s => s._id === id ? event : s));
+      toast.success('Event cancelled.');
+    } catch (error) {
+      toast.error(error.message);
     }
-    navigate('/session', {
-      state: {
-        meetingNumber: profile.meetingId,
-        passWord: profile.passcode,
-        role: 1,
-        username: profile.username
-      }
-    });
   };
 
   const handleScheduleClass = async () => {
-    if (!schedule.topic || !schedule.date || !schedule.startTime) {
-      toast.error("Please fill all details"); return;
+    if (savingSession) return;
+    if (!schedule.topic.trim() || !schedule.date || !schedule.startTime || !schedule.meetingLink.trim()) {
+      toast.error('Enter a topic, date, time and Zoom invitation link.'); return;
     }
 
-    const startDateTime = new Date(`${schedule.date}T${schedule.startTime}`);
-    const now = new Date();
-
-    if (startDateTime < now) {
-      toast.error("Cannot schedule classes in the past!");
+    const startDateTime = new Date(`${schedule.date}T${schedule.startTime}:00+05:30`);
+    if (!Number.isFinite(+startDateTime) || +startDateTime <= Date.now()) {
+      toast.error('Choose a future date and time in IST.');
       return;
     }
 
-    const durationMinutes = parseInt(schedule.duration) || 60;
+    const durationMinutes = Number(schedule.duration);
+    const capacity = Number(schedule.capacity);
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 10 || durationMinutes > 180 ||
+        !Number.isInteger(capacity) || capacity < 1 || capacity > 300) {
+      toast.error('Use 10–180 minutes and 1–300 student seats.');
+      return;
+    }
     const endDateTime = new Date(startDateTime.getTime() + durationMinutes * 60000);
 
+    setSavingSession(true);
     const loadingToast = toast.loading("Scheduling Class...");
 
     try {
@@ -168,19 +176,17 @@ const MentorDashboard = () => {
           mentorId: user._id || user.id,
           title: schedule.topic,
           startTime: startDateTime,
-          endTime: endDateTime
+          endTime: endDateTime,
+          meetingLink: schedule.meetingLink.trim(),
+          capacity,
         })
       });
       const data = await res.json();
 
       if (data.success) {
         toast.success("Class Scheduled Successfully! 📅");
-        setSchedule({ topic: "", date: "", startTime: "", duration: "60" });
-        const sessionRes = await fetch(`${API_BASE_URL}/sessions/${user._id || user.id}`);
-        const sessionData = await sessionRes.json();
-        if (sessionData.success) {
-          setSessions(sessionData.sessions.sort((a, b) => new Date(a.startTime) - new Date(b.startTime)));
-        }
+        setSchedule(emptySchedule);
+        setSessions(previous => [...previous, data.session].sort((a, b) => Date.parse(a.startTime) - Date.parse(b.startTime)));
       } else {
         toast.error(data.message || "Failed to schedule");
       }
@@ -188,6 +194,7 @@ const MentorDashboard = () => {
       console.error(err);
       toast.error("Server Error");
     } finally {
+      setSavingSession(false);
       toast.dismiss(loadingToast);
     }
   };
@@ -392,7 +399,7 @@ const MentorDashboard = () => {
             <div className="space-y-4 mb-6">
               <div className="bg-teal-50 p-4 rounded-xl text-sm text-teal-700 space-y-2">
                 <p>Enter your <b>Zoom Personal Meeting ID</b>.</p>
-                <p className="font-bold text-red-600">⚠️ Please DISABLE &quot;Waiting Room&quot; in your Zoom Settings so students can join automatically.</p>
+                <p>Keep your Zoom Waiting Room on and admit students when you are ready.</p>
               </div>
               <div className="relative">
                 <input value={editForm.meetingId} onChange={e => setEditForm({ ...editForm, meetingId: e.target.value })} className="w-full border-2 border-gray-200 p-3 rounded-xl focus:border-red-500 outline-none font-mono text-lg pr-10" placeholder="Zoom ID" />
@@ -589,41 +596,54 @@ const MentorDashboard = () => {
                 <h3 className="font-bold text-xl flex items-center gap-2"><Calendar size={22} className="text-teal-200 animate-pulse" /> Schedule Class</h3>
                 <p className="text-teal-100 text-sm mt-1 font-medium">Create a new live classroom for students.</p>
               </div>
-              <div className="p-6 space-y-5">
-                <div>
-                  <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Topic</label>
-                  <input value={schedule.topic} onChange={e => setSchedule({ ...schedule, topic: e.target.value })} placeholder="e.g. Weekly Doubt Clearing" className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium" />
-                </div>
+              <div className="p-6 space-y-4">
+                <label className="block text-sm font-semibold">Topic
+                  <input value={schedule.topic} maxLength={120} onChange={e => setSchedule({ ...schedule, topic: e.target.value })} placeholder="e.g. Internship Interview Prep" className={scheduleInput} />
+                </label>
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Date</label>
-                    <input type="date" value={schedule.date} onChange={e => setSchedule({ ...schedule, date: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium text-sm font-sans" />
-                  </div>
-                  <div>
-                    <label className="text-xs font-extrabold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-1.5 block ml-1">Time</label>
-                    <input type="time" value={schedule.startTime} onChange={e => setSchedule({ ...schedule, startTime: e.target.value })} className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 focus:border-teal-500 outline-none bg-slate-50 dark:bg-[#181818] focus:bg-white dark:focus:bg-[#111111] dark:text-white transition-all font-medium text-sm font-sans" />
-                  </div>
+                  <label className="min-w-0 text-sm font-semibold">Date
+                    <input type="date" value={schedule.date} onChange={e => setSchedule({ ...schedule, date: e.target.value })} className={scheduleInput} />
+                  </label>
+                  <label className="min-w-0 text-sm font-semibold">Start time (IST)
+                    <input type="time" value={schedule.startTime} onChange={e => setSchedule({ ...schedule, startTime: e.target.value })} className={scheduleInput} />
+                  </label>
+                  <label className="text-sm font-semibold">Minutes
+                    <input type="number" min="10" max="180" value={schedule.duration} onChange={e => setSchedule({ ...schedule, duration: e.target.value })} className={scheduleInput} />
+                  </label>
+                  <label className="text-sm font-semibold">Student seats
+                    <input type="number" min="1" max="300" value={schedule.capacity} onChange={e => setSchedule({ ...schedule, capacity: e.target.value })} className={scheduleInput} />
+                  </label>
                 </div>
-                <button onClick={handleScheduleClass} className="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white py-4 rounded-xl font-bold hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/20 hover:-translate-y-0.5 transition-all flex justify-center gap-2 items-center group active:scale-95 duration-200">
-                  <Plus size={20} className="group-hover:rotate-90 transition duration-300" /> Schedule Session
+                <label className="block text-sm font-semibold">Zoom participant invitation link
+                  <input type="url" maxLength={500} value={schedule.meetingLink} onChange={e => setSchedule({ ...schedule, meetingLink: e.target.value })} placeholder="https://zoom.us/j/…" className={scheduleInput} />
+                </label>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Schedule the meeting in Zoom first. Match its time and leave room for the host when setting student seats.</p>
+                <button type="button" disabled={savingSession} onClick={handleScheduleClass} className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-3.5 font-bold text-white hover:bg-teal-800 disabled:opacity-60">
+                  <Plus size={20} aria-hidden="true" /> {savingSession ? 'Scheduling…' : 'Schedule Session'}
                 </button>
               </div>
 
-              {sessions?.length > 0 && (
-                <div className="border-t border-slate-150 dark:border-slate-850 bg-slate-50 dark:bg-[#181818]/20 p-4">
-                  <h4 className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-3 px-2">Upcoming Classes</h4>
-                  <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-1">
-                    {sessions.map(s => (
-                      <div key={s._id} className="bg-white dark:bg-[#111111] border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex justify-between items-center group hover:border-teal-300 dark:hover:border-teal-800 transition-colors shadow-sm">
-                        <div>
-                          <div className="font-bold text-gray-800 dark:text-slate-200 text-sm mb-1">{s.title}</div>
-                          <div className="text-xs text-teal-600 dark:text-teal-400 font-bold bg-teal-50 dark:bg-teal-950/40 px-2 py-1 rounded-md inline-block border border-teal-150 dark:border-teal-900/30">
-                            {new Date(s.startTime).toLocaleDateString(undefined, { weekday: 'short' })}, {new Date(s.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </div>
+              {sessions.some(s => Date.parse(s.endTime) > Date.now()) && (
+                <div className="border-t border-slate-150 bg-slate-50 p-4 dark:border-slate-800 dark:bg-[#181818]/20">
+                  <h4 className="mb-3 px-2 text-sm font-semibold">Upcoming Classes</h4>
+                  <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
+                    {sessions.filter(s => Date.parse(s.endTime) > Date.now()).map(s => (
+                      <div key={s._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111111]">
+                        <div className="min-w-0">
+                          <div className="break-words text-sm font-bold">{s.title}</div>
+                          <time className="text-xs text-slate-600 dark:text-slate-300" dateTime={s.startTime}>
+                            {new Date(s.startTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} IST
+                          </time>
+                          {s.capacity && <p className="mt-1 text-xs">{s.confirmed}/{s.capacity} reserved · {s.status === 'cancelled' ? 'Cancelled' : 'Scheduled'}</p>}
                         </div>
-                        <button onClick={() => handleStartSession(s)} className="bg-green-100 text-green-700 p-2.5 rounded-xl hover:bg-green-600 hover:text-white transition-all shadow-sm">
-                          <Video size={18} />
-                        </button>
+                        {s.status !== 'cancelled' && <div className="flex flex-wrap items-center gap-x-3 text-sm font-semibold">
+                          <a href="https://zoom.us/meeting" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-teal-700 dark:text-teal-300">Start in Zoom</a>
+                          {s.capacity && <>
+                            <Link to={'/events/' + s._id} className="inline-flex min-h-11 items-center">Event page</Link>
+                            <button type="button" className="min-h-11" onClick={() => copyToClipboard(window.location.origin + '/events/' + s._id)}>Copy link</button>
+                            <button type="button" className="min-h-11 text-red-600 dark:text-red-300" onClick={() => cancelZoomEvent(s._id)}>Cancel</button>
+                          </>}
+                        </div>}
                       </div>
                     ))}
                   </div>

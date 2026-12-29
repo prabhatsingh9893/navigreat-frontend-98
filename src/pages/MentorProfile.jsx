@@ -101,10 +101,10 @@ export default function MentorProfile() {
     const now = Math.max(clock, Date.now());
     const upcoming = sessions
         .map(session => ({ ...session, start: new Date(session.startTime), end: new Date(session.endTime) }))
-        .filter(session => Number.isFinite(+session.start) && +session.end >= now - 60 * 60 * 1000)
+        .filter(session => Number.isFinite(+session.start) && +session.end > now && !['cancelled', 'completed'].includes(session.status))
         .sort((a, b) => +a.start - +b.start);
-    const joinable = upcoming.find(session => +session.start - 15 * 60 * 1000 <= now && +session.end + 60 * 60 * 1000 >= now);
-    const listedSessions = upcoming.filter(session => +session.end > now || session === joinable);
+    const joinable = upcoming.find(session => !session.capacity && +session.start - 10 * 60 * 1000 <= now);
+    const listedSessions = upcoming;
 
     async function joinClass() {
         if (joining) return;
@@ -238,7 +238,8 @@ export default function MentorProfile() {
                                         <div className="mentor-profile__date"><span>{session.start.toLocaleDateString(undefined, { month: 'short' })}</span><strong>{session.start.getDate()}</strong></div>
                                         <div><strong>{session.title || 'Mentor session'}</strong><p><Clock3 size={14} aria-hidden="true" />
                                             <time dateTime={session.start.toISOString()}>{session.start.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</time></p></div>
-                                        {session === joinable && <button className="mentor-profile__inline" disabled={joining} onClick={joinClass}>Join session</button>}
+                                        {session.capacity ? <Link className="mentor-profile__inline" to={`/events/${session._id}`}>View event <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                                            : session === joinable && <button className="mentor-profile__inline" disabled={joining} onClick={joinClass}>Join session</button>}
                                     </li>
                                 ))}
                             </ul> : <div className="mentor-profile__empty">

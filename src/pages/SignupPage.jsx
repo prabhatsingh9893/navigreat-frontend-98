@@ -1,11 +1,14 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
 import { User as UserIcon, Lock, Mail, ChevronRight, Briefcase, GraduationCap, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { eventReturnPath } from '../utils/eventReturn';
 
 function SignupPage() {
+  const [params] = useSearchParams();
+  const eventDestination = eventReturnPath(params);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -45,7 +48,7 @@ function SignupPage() {
       localStorage.setItem('token', registerData.token);
       localStorage.setItem('userData', JSON.stringify(registerData.user));
       toast.success('Welcome to NaviGreat!');
-      window.location.href = '/';
+      window.location.assign(eventDestination || '/');
     } catch {
       toast.error('Could not confirm signup. Try signing in or try again.');
     } finally {
@@ -185,7 +188,7 @@ function SignupPage() {
       </form>
 
       <p className="mt-8 text-center text-sm text-slate-600 dark:text-slate-400">
-        Already have an account? <Link to="/login" className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Log in</Link>
+        Already have an account? <Link to={eventDestination ? `/login?next=${encodeURIComponent(eventDestination)}` : '/login'} className="text-teal-600 dark:text-teal-400 font-bold hover:underline">Log in</Link>
       </p>
     </AuthLayout>
   );

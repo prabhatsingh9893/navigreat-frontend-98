@@ -118,6 +118,10 @@
       "destination": "/_pages/app.html"
     },
     {
+      "source": "/events/:id",
+      "destination": "/_pages/app.html"
+    },
+    {
       "source": "/session-ended",
       "destination": "/_pages/app.html"
     }
