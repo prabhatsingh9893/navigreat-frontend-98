@@ -24,6 +24,11 @@ export function getMentorHeadline(id) {
   return mentorHeadlines.get(id);
 }
 
+export function getMentorLinkedInUrl(mentor) {
+  const url = mentor.linkedinUrl;
+  return typeof url === 'string' && /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9-]{3,100}\/$/i.test(url) ? url : '';
+}
+
 export function cachedMentors() {
   return Date.now() < expiresAt ? directory : undefined;
 }
@@ -36,6 +41,7 @@ async function requestDirectory() {
   directory = data.mentors.map(mentor => ({
     ...mentor,
     headline: getMentorHeadline(mentor._id),
+    linkedinUrl: getMentorLinkedInUrl(mentor),
     image: mentor.image?.startsWith('/mentors/') ? API_BASE_URL + mentor.image : mentor.image,
   }));
   expiresAt = Date.now() + 30000;

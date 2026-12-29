@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, MapPin, BookOpen, ArrowUpRight, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
+import { Search, MapPin, BookOpen, ArrowUpRight, Linkedin, X, AlertTriangle, RotateCw, Users } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getMentors, cachedMentors } from '../mentorDirectory';
 import Avatar from '../components/Avatar';
@@ -207,6 +207,19 @@ function MentorsPage() {
                     <Link to={`/mentor/${mentor._id}`} aria-label={`${signedIn ? 'View profile' : 'Sign in to view profile'} for ${mentor.username}`} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-teal-300/25 bg-teal-300/[.07] px-3 text-sm font-semibold text-teal-200 transition-colors hover:border-teal-300/60 hover:bg-teal-300/[.14]">
                       {signedIn ? 'View profile' : 'Sign in to view profile'} <ArrowUpRight size={17} className="shrink-0" aria-hidden="true" />
                     </Link>
+                    {mentor.linkedinUrl && (
+                      <a
+                        href={mentor.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${mentor.username}'s LinkedIn profile (opens in a new tab)`}
+                        className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 px-3 text-sm font-semibold text-neutral-200 transition-colors hover:border-teal-300/60 hover:bg-teal-300/[.07] hover:text-teal-200"
+                      >
+                        <Linkedin size={16} className="shrink-0" aria-hidden="true" />
+                        LinkedIn profile
+                        <ArrowUpRight size={17} className="ml-auto shrink-0" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 </article>
               ))

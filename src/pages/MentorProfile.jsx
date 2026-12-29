@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
-import { getMentorHeadline } from '../mentorDirectory';
+import { getMentorHeadline, getMentorLinkedInUrl } from '../mentorDirectory';
 import CreditCheckout from '../components/CreditCheckout';
 import { useMentorTrial } from './useMentorTrial';
 import './MentorProfile.css';
@@ -159,8 +159,7 @@ export default function MentorProfile() {
     const chatUrl = `/chat/${encodeURIComponent(mentorId)}`;
     const isMentor = mentor.role === 'mentor';
     const headline = isMentor && detailedHeadlines.has(mentor._id) ? getMentorHeadline(mentor._id) : null;
-    const linkedinUrl = isMentor && /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9-]{3,100}\/$/i.test(mentor.linkedinUrl ?? '')
-        ? mentor.linkedinUrl : '';
+    const linkedinUrl = isMentor ? getMentorLinkedInUrl(mentor) : '';
     const recordings = (data?.lectures || []).flatMap(lecture => {
         const video = getYouTubeId(lecture.url);
         return video ? [{ id: video, title: lecture.title || 'Recorded session' }] : [];
