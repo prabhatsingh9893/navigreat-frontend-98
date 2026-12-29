@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linkedin, Instagram, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
+import { Linkedin, Instagram, Youtube, Mail, Phone, MapPin, ArrowRight, Send, Sparkles, Heart } from 'lucide-react';
 import { profiles } from '../seo.js';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -22,6 +22,7 @@ const footerLinks = {
 const socialLinks = [
   { Icon: Linkedin, href: profiles.LinkedIn, label: 'LinkedIn', color: 'hover:bg-blue-600' },
   { Icon: Instagram, href: profiles.Instagram, label: 'Instagram', color: 'hover:bg-pink-700' },
+  { Icon: Youtube, href: profiles.YouTube, label: 'YouTube', color: 'hover:bg-red-700' },
 ];
 
 const Footer = () => {
