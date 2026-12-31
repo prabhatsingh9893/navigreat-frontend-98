@@ -16,6 +16,16 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/_pages/navimatch.html", "destination": "/navimatch", "permanent": true },
+    { "source": "/_pages/mentors.html", "destination": "/mentors", "permanent": true },
+    { "source": "/_pages/about.html", "destination": "/about", "permanent": true },
+    { "source": "/_pages/contact.html", "destination": "/contact", "permanent": true },
+    { "source": "/_pages/become-mentor.html", "destination": "/become-mentor", "permanent": true },
+    { "source": "/_pages/privacy.html", "destination": "/privacy", "permanent": true },
+    { "source": "/_pages/terms.html", "destination": "/terms", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/navimatch",
