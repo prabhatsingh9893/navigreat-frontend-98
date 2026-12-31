@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import toast from 'react-hot-toast';
 import Avatar from '../components/Avatar';
+import MentorLinkedInSetup from '../components/MentorLinkedInSetup';
 import { MetricSkeleton, SessionRowSkeleton } from '../components/SkeletonLoader';
 import { API_BASE_URL } from '../config';
 import { uploadToCloudinary } from '../utils/upload';
@@ -29,6 +30,7 @@ const MentorDashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [activeAlert, setActiveAlert] = useState(true);
+  const [linkedinSetupDismissed, setLinkedinSetupDismissed] = useState(false);
 
   // Modals state
   const [isEditing, setIsEditing] = useState(false);
@@ -460,6 +462,17 @@ const MentorDashboard = () => {
             </button>
           </div>
         </div>
+
+        {profile._id && profile.role === 'mentor' && !profile.linkedinUrl && !linkedinSetupDismissed && (
+          <MentorLinkedInSetup
+            profile={profile}
+            onDismiss={() => setLinkedinSetupDismissed(true)}
+            onSave={fields => {
+              setProfile(current => ({ ...current, ...fields }));
+              setEditForm(current => ({ ...current, ...fields }));
+            }}
+          />
+        )}
 
         {/* Dashboard grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
