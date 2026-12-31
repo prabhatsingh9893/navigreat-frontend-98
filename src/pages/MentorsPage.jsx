@@ -242,6 +242,21 @@ function MentorsPage() {
           </div>
         )}
       </section>
+      <section aria-labelledby="mentor-guidance-heading" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <div className="rounded-2xl border border-white/10 bg-[#141615] p-5 sm:p-7">
+          <h2 id="mentor-guidance-heading" className="text-xl font-semibold text-white">Choose a senior who can help with your next decision</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-300">
+            Compare mentors by college and engineering branch. If you’re choosing a course, ask a senior to walk you through a typical lab or project. If you’re preparing for interviews, bring one project you want feedback on.
+          </p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-300">
+            Open a mentor’s LinkedIn profile when they’ve shared one, or sign in to message them on NaviGreat.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-teal-200">
+            <Link className="underline underline-offset-4" to="/navimatch">Search internships with NaviMatch</Link>
+            <Link className="underline underline-offset-4" to="/become-mentor">Become a NaviGreat mentor</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

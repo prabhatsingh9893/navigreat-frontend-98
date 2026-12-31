@@ -2,12 +2,13 @@ export const origin = 'https://www.navigreat98.me'
 export const profiles = {
   YouTube: 'https://www.youtube.com/channel/UC2UNSMKucYHe19FHZY7LfrA',
   LinkedIn: 'https://www.linkedin.com/company/navigreat-the-path-finder/',
-  Instagram: 'https://www.instagram.com/navigreat98/'
+  Instagram: 'https://www.instagram.com/navigreat98/',
+  X: 'https://x.com/navigreat98'
 }
 export const pages = {
-  '/': ['NaviGreat | IIT & NIT Mentors and Internship Search', 'NaviGreat connects students with college seniors for one-on-one guidance on branches and interviews. Find internships in India with NaviMatch.', 'NaviGreat student mentorship'],
+  '/': ['NaviGreat | Engineering Mentors and Career Guidance', 'Talk to IIT and NIT seniors on NaviGreat for help choosing an engineering branch, planning projects or preparing for interviews. Explore internships with NaviMatch.', 'NaviGreat student mentorship'],
   '/navimatch': ['NaviMatch by NaviGreat | Find Internships in India', 'Search internships in India by role and location. NaviMatch compares skills on your resume with listings in your browser. No account needed.', 'Find internships with NaviMatch by NaviGreat'],
-  '/mentors': ['Find an IIT or NIT Mentor | NaviGreat', 'Search by college or engineering branch and sign in to view a mentor’s profile and start a conversation.', 'Find a mentor'],
+  '/mentors': ['Find IIT & NIT Mentors for Engineering Guidance | NaviGreat', 'Browse college seniors by institute and engineering branch. Compare mentor backgrounds, view LinkedIn profiles where available, and sign in to start a conversation.', 'Find an engineering mentor'],
   '/about': ['About NaviGreat | Student Mentorship', 'Learn how NaviGreat connects aspiring engineers with college seniors who share first-hand advice on courses, campus life and career choices.', 'About NaviGreat'],
   '/contact': ['Contact NaviGreat | Student and Mentor Support', 'Contact the NaviGreat team for help with your account, mentoring sessions or becoming a mentor.', 'Contact support'],
   '/become-mentor': ['Become a Student Mentor | NaviGreat', 'Apply to mentor students on NaviGreat. Share your college experience and help juniors choose a branch, plan their studies and prepare for interviews.', 'Become a mentor'],
@@ -50,6 +51,7 @@ export function head(path) {
 <meta data-seo property="og:type" content="website">
 <meta data-seo property="og:image" content="${origin}/screenshot-og.png">
 <meta data-seo name="twitter:card" content="summary_large_image">
+<meta data-seo name="twitter:site" content="@navigreat98">
 <script data-seo type="application/ld+json">${JSON.stringify(schema)}</script>`
 }
 export function updateHead(path) {
