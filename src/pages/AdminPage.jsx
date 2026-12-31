@@ -4,6 +4,7 @@ import { Check, X, Search, Shield, Filter, Mail, Calendar, User, Briefcase, Down
 import toast from 'react-hot-toast';
 import { API_BASE_URL } from '../config';
 import Avatar from '../components/Avatar';
+import AdminMentorActivity from '../components/AdminMentorActivity';
 
 const AdminPage = () => {
     const navigate = useNavigate();
@@ -11,6 +12,7 @@ const AdminPage = () => {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('pending'); // pending | all
     const [searchTerm, setSearchTerm] = useState('');
+    const [showMentorActivity, setShowMentorActivity] = useState(false);
     const [stats, setStats] = useState({ total: 0, mentors: 0, students: 0, pending: 0 });
 
     const fetchUsers = useCallback(async () => {
@@ -120,13 +122,19 @@ const AdminPage = () => {
                         </h1>
                         <p className="text-gray-500 dark:text-gray-400 mt-1">Manage users, approve mentors, and oversee the platform.</p>
                     </div>
-                    <div className="flex gap-3">
-                        <button onClick={exportCSV} className="flex items-center gap-2 bg-white dark:bg-[#181818] dark:text-[#e9edef] border border-gray-300 dark:border-[#343434] px-4 py-2 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:hover:bg-[#111111] transition">
-                            <Download size={18} /> Export CSV
+                    <div className="flex flex-wrap gap-3">
+                        <button type="button" aria-pressed={showMentorActivity}
+                            onClick={() => setShowMentorActivity(value => !value)}
+                            className="rounded-lg border border-blue-600 px-4 py-2 font-medium text-blue-700 dark:text-blue-300">
+                            {showMentorActivity ? 'Back to user management' : 'Mentor activity'}
                         </button>
+                        {!showMentorActivity && <button onClick={exportCSV} className="flex items-center gap-2 bg-white dark:bg-[#181818] dark:text-[#e9edef] border border-gray-300 dark:border-[#343434] px-4 py-2 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:hover:bg-[#111111] transition">
+                            <Download size={18} /> Export CSV
+                        </button>}
                     </div>
                 </div>
 
+                {showMentorActivity ? <AdminMentorActivity /> : <>
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <StatCard label="Total Users" value={stats.total} icon={User} color="blue" />
@@ -243,6 +251,7 @@ const AdminPage = () => {
                         </table>
                     </div>
                 </div>
+                </>}
             </div>
         </div>
     );
